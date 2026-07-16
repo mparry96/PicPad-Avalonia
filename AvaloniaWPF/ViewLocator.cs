@@ -2,9 +2,9 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
-using PicPad_Avalonia.ViewModels;
+using AvaloniaWPF.ViewModels;
 
-namespace PicPad_Avalonia;
+namespace AvaloniaWPF;
 
 /// <summary>
 /// Given a view model, returns the corresponding view if possible.

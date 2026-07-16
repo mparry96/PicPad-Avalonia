@@ -1,6 +1,6 @@
-﻿using PicPad_Avalonia.Models;
+﻿using AvaloniaWPF.Models;
 
-namespace PicPad_Avalonia.ViewModels;
+namespace AvaloniaWPF.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {

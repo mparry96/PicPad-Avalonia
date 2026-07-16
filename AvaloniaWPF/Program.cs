@@ -1,7 +1,7 @@
 ﻿using Avalonia;
 using System;
 
-namespace PicPad_Avalonia;
+namespace AvaloniaWPF;
 
 sealed class Program
 {

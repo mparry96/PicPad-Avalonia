@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 
-namespace PicPad_Avalonia.Views;
+namespace AvaloniaWPF.Views;
 
 public partial class MainWindow : Window
 {

@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace PicPad_Avalonia.ViewModels;
+namespace AvaloniaWPF.ViewModels;
 
 public abstract class ViewModelBase : ObservableObject
 {

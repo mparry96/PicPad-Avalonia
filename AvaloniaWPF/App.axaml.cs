@@ -4,10 +4,10 @@ using Avalonia.Data.Core;
 using Avalonia.Data.Core.Plugins;
 using System.Linq;
 using Avalonia.Markup.Xaml;
-using PicPad_Avalonia.ViewModels;
-using PicPad_Avalonia.Views;
+using AvaloniaWPF.ViewModels;
+using AvaloniaWPF.Views;
 
-namespace PicPad_Avalonia;
+namespace AvaloniaWPF;
 
 public partial class App : Application
 {
