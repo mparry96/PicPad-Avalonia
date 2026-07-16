@@ -10,11 +10,108 @@
         Icon="/Assets/avalonia-logo.ico"
         MinWidth="440"
         MinHeight="460"
+        Background="#FF373737"
         Title="PicPad_Avalonia">
 
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainWindowViewModel/>
+        <vm:MainWindowViewModel />
     </Design.DataContext>
+
+    <Grid HorizontalAlignment="Stretch">
+        <Grid
+            Margin="10" ColumnDefinitions="*" RowDefinitions="auto,*">
+            
+            <!-- Top Bar-->
+            <Border
+                BorderBrush="#FF1A1A1A"
+                Margin="10"
+                HorizontalAlignment="Stretch"
+                Background="#FF1A1A1A"
+                BorderThickness="5"
+                CornerRadius="4">
+
+                <Viewbox VerticalAlignment="Stretch" Height="58">
+
+                    <Grid HorizontalAlignment="Stretch"
+                          Margin="20"
+                          ColumnDefinitions="Auto,Auto,Auto,Auto,Auto"
+                          RowDefinitions="58">
+
+                        <!-- Paste From Clipboard Button-->
+                        <Button Width="200"
+                                Margin="0,0,30,0"
+                                BorderThickness="0"
+                                Classes="newButton"
+                                Background="Aqua">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Foreground="Black" 
+                                           FontSize="20"
+                                           FontWeight="Bold"
+                                           VerticalAlignment="Center">Paste</TextBlock>
+                                <Image Source="/Views/Resources/MainWindowIcon/add.png"
+                                       Margin="8"
+                                       RenderOptions.BitmapInterpolationMode="HighQuality">
+                                </Image>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Delete All Button-->
+                        <Button Width="200"
+                                Grid.Column="1"
+                                Margin="0,0,30,0"
+                                BorderThickness="0"
+                                Classes="newButton"
+                                Background="Aqua">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Foreground="Black" 
+                                           FontSize="20"
+                                           FontWeight="Bold"
+                                           VerticalAlignment="Center">Delete</TextBlock>
+                                <Image Source="/Views/Resources/MainWindowIcon/Delete.png"
+                                       Margin="8"
+                                       RenderOptions.BitmapInterpolationMode="HighQuality">
+                                </Image>
+                            </StackPanel>
+                        </Button>
+
+                        <ComboBox Grid.Column="2" VerticalAlignment="Stretch" MinWidth="400"
+                                  FontSize="20">
+                            <ComboBoxItem IsSelected="True">
+                                Default
+                            </ComboBoxItem>
+                            <ComboBoxItem>
+                                Work
+                            </ComboBoxItem>
+                            <ComboBoxItem>
+                                Home
+                            </ComboBoxItem>
+                        </ComboBox>
+
+                    </Grid>
+                    
+                </Viewbox>
+            </Border>
+            
+            
+            <!--Main Grid of Images/UserControls-->
+            <!--this red boarder can have a thickness assigned to see area to visually debug-->
+            <Border BorderBrush="#FF1A1A1A" 
+                    BorderThickness="10"
+                    CornerRadius="4"
+                    Margin="10,0,10,10"
+                    Padding="5"
+                    Background="#FF1A1A1A"
+                    Grid.Row="1" 
+                    Grid.Column="0">
+                
+            </Border>
+
+
+        </Grid>
+
+    </Grid>
+
+
 </Window>

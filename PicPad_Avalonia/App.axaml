@@ -3,13 +3,41 @@
              x:Class="PicPad_Avalonia.App"
              xmlns:local="using:PicPad_Avalonia"
              RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+    <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
     <Application.DataTemplates>
-        <local:ViewLocator/>
+        <local:ViewLocator />
     </Application.DataTemplates>
-  
+
     <Application.Styles>
+
         <FluentTheme />
+
+        <Style Selector="Button.newButton">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border
+                        Name="CustomBorder"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="4"
+                        Opacity="0.9"
+                        Margin="10,0">
+
+                        <ContentPresenter
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <Style Selector="Button.newButton:pointerover /template/ Border#CustomBorder">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+
     </Application.Styles>
+
+
 </Application>

@@ -9,6 +9,12 @@
 
     <ItemGroup>
         <AvaloniaResource Include="Assets\**"/>
+        <None Remove="Views\Resources\MainWindowIcon\scissors.png" />
+        <AvaloniaResource Include="Views\Resources\MainWindowIcon\scissors.png" />
+        <None Remove="Views\Resources\MainWindowIcon\Delete.png" />
+        <AvaloniaResource Include="Views\Resources\MainWindowIcon\Delete.png" />
+        <None Remove="Views\Resources\MainWindowIcon\add.png" />
+        <AvaloniaResource Include="Views\Resources\MainWindowIcon\add.png" />
     </ItemGroup>
 
     <ItemGroup>

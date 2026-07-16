@@ -10,15 +10,15 @@ public partial class MainWindowViewModel : ViewModelBase
     public double ScaleY { get; set; } = 1;
 
 
-    private YamlConfig _yamlConfig;
+    private YamlConfig? _yamlConfig;
 
-    public YamlConfig YamlConfig
+    public YamlConfig? YamlConfig
     {
-        get { return _yamlConfig; }
+        get => _yamlConfig;
         set
         {
             _yamlConfig = value;
-            ScrollViewerWidth = value.WindowWidth - 50;
+            ScrollViewerWidth = value!.WindowWidth - 50;
             MaxWrapPannelWidth = value.WindowWidth - 40;
 
             OnPropertyChanged(nameof(YamlConfig));
