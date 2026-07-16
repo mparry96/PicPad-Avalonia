@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PicPad", "PicPad\PicPad.csproj", "{C7DD0908-5534-4D7C-9556-EEEBDBF99586}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PicPad_Avalonia", "PicPad_Avalonia\PicPad_Avalonia.csproj", "{C7DD0908-5534-4D7C-9556-EEEBDBF99586}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

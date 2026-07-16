@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 
-namespace PicPad.Models;
+namespace PicPad_Avalonia.Models;
 
 public class YamlConfig
 {

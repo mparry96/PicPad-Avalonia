@@ -1,6 +1,6 @@
-﻿using PicPad.Models;
+﻿using PicPad_Avalonia.Models;
 
-namespace PicPad.ViewModels;
+namespace PicPad_Avalonia.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {

@@ -1,7 +1,7 @@
 ﻿using Avalonia;
 using System;
 
-namespace PicPad;
+namespace PicPad_Avalonia;
 
 sealed class Program
 {
