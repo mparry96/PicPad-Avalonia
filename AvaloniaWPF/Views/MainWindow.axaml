@@ -3,13 +3,15 @@
         xmlns:vm="using:AvaloniaWPF.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="960" d:DesignHeight="800"
+        mc:Ignorable="d" d:DesignWidth="980" d:DesignHeight="800"
         x:Class="AvaloniaWPF.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         WindowStartupLocation="CenterScreen"
         Icon="/Assets/avalonia-logo.ico"
         MinWidth="440"
         MinHeight="460"
+        Width="980"
+        Height="800"
         Background="#FF373737"
         Title="AvaloniaWPF">
 
@@ -36,12 +38,12 @@
 
                     <Grid HorizontalAlignment="Stretch"
                           Margin="20"
+                          ColumnSpacing="40"
                           ColumnDefinitions="Auto,Auto,Auto,Auto,Auto"
                           RowDefinitions="58">
 
                         <!-- Paste From Clipboard Button-->
                         <Button Width="200"
-                                Margin="0,0,30,0"
                                 BorderThickness="0"
                                 Classes="newButton"
                                 Background="Aqua">
@@ -60,7 +62,6 @@
                         <!-- Delete All Button-->
                         <Button Width="200"
                                 Grid.Column="1"
-                                Margin="0,0,30,0"
                                 BorderThickness="0"
                                 Classes="newButton"
                                 Background="Aqua">
@@ -75,10 +76,14 @@
                                 </Image>
                             </StackPanel>
                         </Button>
-
-                        <ComboBox Grid.Column="2" VerticalAlignment="Stretch" MinWidth="400"
+                        
+                        <!--Workspace Combobox-->
+                        <ComboBox Grid.Column="2" 
+                                  VerticalAlignment="Stretch" 
+                                  MinWidth="400"
+                                  SelectedIndex="0"
                                   FontSize="20">
-                            <ComboBoxItem IsSelected="True">
+                            <ComboBoxItem>
                                 Default
                             </ComboBoxItem>
                             <ComboBoxItem>
@@ -87,6 +92,26 @@
                             <ComboBoxItem>
                                 Home
                             </ComboBoxItem>
+                        </ComboBox>
+                        
+                        <!--User Control Box Size Combobox-->
+                        <ComboBox Grid.Column="3" 
+                                  VerticalAlignment="Stretch" 
+                                  MinWidth="400"
+                                  SelectedIndex="0"
+                                  FontSize="20">
+                            <ComboBoxItem>
+                                400x300
+                            </ComboBoxItem>
+                            <ComboBoxItem>
+                                500x375
+                            </ComboBoxItem>
+                            <ComboBoxItem>
+                                600x450
+                            </ComboBoxItem>
+                            
+                            
+                            
                         </ComboBox>
 
                     </Grid>
