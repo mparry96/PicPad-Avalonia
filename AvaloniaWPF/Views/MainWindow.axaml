@@ -3,6 +3,7 @@
         xmlns:vm="using:AvaloniaWPF.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="clr-namespace:AvaloniaWPF.Views"
         mc:Ignorable="d" d:DesignWidth="980" d:DesignHeight="800"
         x:Class="AvaloniaWPF.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
@@ -13,7 +14,7 @@
         Width="980"
         Height="800"
         Background="#FF373737"
-        Title="AvaloniaWPF">
+        Title="Picture Notepad">
 
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,
@@ -78,41 +79,53 @@
                         </Button>
                         
                         <!--Workspace Combobox-->
-                        <ComboBox Grid.Column="2" 
-                                  VerticalAlignment="Stretch" 
-                                  MinWidth="400"
-                                  SelectedIndex="0"
-                                  FontSize="20">
-                            <ComboBoxItem>
-                                Default
-                            </ComboBoxItem>
-                            <ComboBoxItem>
-                                Work
-                            </ComboBoxItem>
-                            <ComboBoxItem>
-                                Home
-                            </ComboBoxItem>
+                        <!--User Control Box Size Combobox-->
+                        <ComboBox  Grid.Column="2"    
+                                   VerticalAlignment="Stretch"    
+                                   MinWidth="400"   
+                                   FontSize="20"
+                                   ItemsSource="{Binding WorkSpaceCombobox}"
+                                   SelectedItem="{Binding SelectedWorkSpace}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding DisplayName}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
                         </ComboBox>
                         
+                        
+                        
+                        <!-- <ComboBox Grid.Column="2"  -->
+                        <!--           VerticalAlignment="Stretch"  -->
+                        <!--           MinWidth="400" -->
+                        <!--           SelectedIndex="0" -->
+                        <!--           FontSize="20"> -->
+                        <!--     <ComboBoxItem> -->
+                        <!--         Default -->
+                        <!--     </ComboBoxItem> -->
+                        <!--     <ComboBoxItem> -->
+                        <!--         Work -->
+                        <!--     </ComboBoxItem> -->
+                        <!--     <ComboBoxItem> -->
+                        <!--         Home -->
+                        <!--     </ComboBoxItem> -->
+                        <!-- </ComboBox> -->
+                        
+                        
                         <!--User Control Box Size Combobox-->
-                        <ComboBox Grid.Column="3" 
-                                  VerticalAlignment="Stretch" 
-                                  MinWidth="400"
-                                  SelectedIndex="0"
-                                  FontSize="20">
-                            <ComboBoxItem>
-                                400x300
-                            </ComboBoxItem>
-                            <ComboBoxItem>
-                                500x375
-                            </ComboBoxItem>
-                            <ComboBoxItem>
-                                600x450
-                            </ComboBoxItem>
-                            
-                            
-                            
+                        <ComboBox  Grid.Column="3"    
+                                   VerticalAlignment="Stretch"    
+                                   MinWidth="400"   
+                                   FontSize="20"
+                                   ItemsSource="{Binding BoxSizeCombobox}"
+                                   SelectedItem="{Binding SelectedBoxSize}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding DisplayName}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
                         </ComboBox>
+                        
 
                     </Grid>
                     
@@ -135,21 +148,28 @@
                 <!--ImageBoxUserControlList in a wrap-panel , in a scroll viewer-->
                 <ScrollViewer Grid.Row="1" x:Name="MyScrollViewer"
                               VerticalScrollBarVisibility="Visible"
+                              AllowAutoHide="False"
                               HorizontalScrollBarVisibility="Disabled">
-                
-                    <ItemsControl  x:Name="ItemsControl" 
-                                   Margin="10,10,0,20" 
-                                   ItemsSource="{Binding ImageBoxUserControlList, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">
+                    
+                    
+                    <ItemsControl ItemsSource="{Binding ImageBoxUserControlList}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <WrapPanel HorizontalAlignment="Left"
-                                           ItemSpacing="40"
-                                           LineSpacing="40"
-                                           Orientation="Horizontal"/>
+                                <WrapPanel 
+                                    HorizontalAlignment="Left"
+                                    ItemSpacing="40"
+                                    LineSpacing="40"
+                                    Orientation="Horizontal"/>
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
-                    </ItemsControl>
 
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <views:UserControlBox/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    
                 
                 </ScrollViewer>
                 

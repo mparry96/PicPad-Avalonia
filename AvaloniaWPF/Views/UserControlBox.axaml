@@ -21,6 +21,17 @@
           Margin="0,0,20,14"
           ColumnDefinitions="*"
           RowDefinitions="*">
+        
+        <Image Source="{Binding SelectedImage}"
+                Stretch="Uniform" 
+               HorizontalAlignment="Stretch"
+               VerticalAlignment="Stretch">
+            
+            
+            
+        </Image>
+        
+        
     </Grid>
 
 

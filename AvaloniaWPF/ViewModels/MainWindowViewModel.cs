@@ -1,6 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using Avalonia.Controls;
+using AvaloniaWPF.Helper;
 using AvaloniaWPF.Models;
 using AvaloniaWPF.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -9,96 +12,100 @@ namespace AvaloniaWPF.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
-    #region Properties
+    [ObservableProperty] private ObservableCollection<UserControlBoxViewModel> imageBoxUserControlList;
 
-    [ObservableProperty] 
-    private ObservableCollection<UserControlBox> imageBoxUserControlList;
+    [ObservableProperty] private ObservableCollection<BoxSizeCombobox> boxSizeCombobox;
 
-    public double ScaleX { get; set; } = 1;
-    public double ScaleY { get; set; } = 1;
+    [ObservableProperty]
+    private BoxSizeCombobox? selectedBoxSize;
+    
+    [ObservableProperty] private ObservableCollection<WorkSpaceComboBox> workSpaceCombobox;
 
+    [ObservableProperty]
+    private WorkSpaceComboBox? selectedWorkSpace;
+    
+    
+    
 
-    private YamlConfig? _yamlConfig;
-
-    public YamlConfig? YamlConfig
+    partial void OnSelectedBoxSizeChanged(BoxSizeCombobox? value)
     {
-        get => _yamlConfig;
-        set
+        if (value == null) return;
+        
+        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract 
+        if (ImageBoxUserControlList is null) return; // This is needed to check if it's been initialized
+        
+        foreach (var uc in ImageBoxUserControlList)
         {
-            _yamlConfig = value;
-            ScrollViewerWidth = value!.WindowWidth - 50;
-            MaxWrapPannelWidth = value.WindowWidth - 40;
-
-            OnPropertyChanged(nameof(YamlConfig));
+            uc.Height4to3 = value.BoxHeight;
+            uc.Width4to3 = value.BoxWidth;
         }
     }
 
 
-    #endregion
-    
-    
-    #region Bound Properties
-    private double _scrollViewerWidth;
-    public double ScrollViewerWidth
-    {
-        get { return _scrollViewerWidth; }
-        set
-        {
-            _scrollViewerWidth = value;
-            OnPropertyChanged(nameof(ScrollViewerWidth));
-        }
-    }
-    
-    private double _maxWrappannelWidth;
-    public double MaxWrapPannelWidth
-    {
-        get
-        {
-            return _maxWrappannelWidth;
-        }
-        set
-        {
-            _maxWrappannelWidth = value;
-            this.OnPropertyChanged(nameof(MaxWrapPannelWidth));
-        }
-    }
-
-    #endregion
 
 
     public MainWindowViewModel()
     {
-        ImageBoxUserControlList = new ObservableCollection<UserControlBox>();
+        BoxSizeCombobox = PopulateBoxSizes.PopulateBoxSizeCombobox(); // populates sizes combobox 400x300 etc
+
+        // Sets initial selected User Control size
+        int idInitialBoxSize = 1; 
+        foreach (BoxSizeCombobox sizeCombobox in BoxSizeCombobox)
+        {
+            if (sizeCombobox.Id == idInitialBoxSize)
+            {
+                SelectedBoxSize = sizeCombobox;
+            }
+        }
+
+        // Load Images into the MainWindow's User Controls
+        Dictionary<string, ImageInfo> imagesDict = ImageLoader.GetImages("/home/mparry/Pictures/Screenshots");
+        ImageBoxUserControlList = new ObservableCollection<UserControlBoxViewModel>();
         
-        UserControlBox userControlBox = new UserControlBox();
-        userControlBox.Width = 400;
-        userControlBox.Height = 300;
-        ImageBoxUserControlList?.Add(userControlBox);
+        foreach (var img in imagesDict)
+        {
+            if (SelectedBoxSize != null)
+            {
+                ImageBoxUserControlList.Add(new UserControlBoxViewModel()
+                {
+                    Width4to3 = SelectedBoxSize.BoxWidth,
+                    Height4to3 = SelectedBoxSize.BoxHeight,
+                    SelectedImage =  img.Value.Image
+                });
+            }
+
+        }
         
-        UserControlBox userControlBox2 = new UserControlBox();
-        userControlBox2.Width = 400;
-        userControlBox2.Height = 300;
-        ImageBoxUserControlList?.Add(userControlBox2);
+        // Populate workspaces combobox
+        var workspaces = new List<WorkSpaceComboBox>(); // Temporary variable, pre "Order by"
+        HashSet<string> addedWorkspaces = []; // prevents duplicates
         
-        UserControlBox userControlBox3 = new UserControlBox();
-        userControlBox3.Width = 400;
-        userControlBox3.Height = 300;
-        ImageBoxUserControlList?.Add(userControlBox3);
+        foreach (var img in imagesDict)
+        {
+            if (string.IsNullOrEmpty(img.Value.FolderName)) continue;
+            
+            if (addedWorkspaces.Add(img.Value.FolderName))
+            {
+                workspaces.Add(new WorkSpaceComboBox(img.Value.FolderName));
+            }
+        }
         
-        UserControlBox userControlBox4 = new UserControlBox();
-        userControlBox4.Width = 400;
-        userControlBox4.Height = 300;
-        ImageBoxUserControlList?.Add(userControlBox4);
+        WorkSpaceCombobox = new ObservableCollection<WorkSpaceComboBox>(
+            workspaces.OrderBy(x => x.WorkSpaceId, StringComparer.OrdinalIgnoreCase)
+        );
+
         
-        UserControlBox userControlBox5 = new UserControlBox();
-        userControlBox5.Width = 400;
-        userControlBox5.Height = 300;
-        ImageBoxUserControlList?.Add(userControlBox5);
         
-        UserControlBox userControlBox6 = new UserControlBox();
-        userControlBox6.Width = 400;
-        userControlBox6.Height = 300;
-        ImageBoxUserControlList?.Add(userControlBox6);
+        // Sets initial selected WorkSpace
+        string initialWorkspace = "Default";
+        foreach (var ws in WorkSpaceCombobox)
+        {
+            if (ws.WorkSpaceId == initialWorkspace)
+            {
+                SelectedWorkSpace = ws;
+            }
+        }
+
+       
     }
-    
 }
