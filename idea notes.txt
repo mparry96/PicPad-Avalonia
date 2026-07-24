@@ -1,0 +1,10 @@
+File Path per instance
+
+Has root folder PicPad_{Instance}, with subfolders
+-Screenshot
+-Notes
+
+
+
+Notes should open a .txt file from the Notes folder with text edior of choice
+

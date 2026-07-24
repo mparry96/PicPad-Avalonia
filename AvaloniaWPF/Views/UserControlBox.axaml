@@ -18,7 +18,6 @@
     <Grid x:Name="MasterGrid"
           Width="{Binding Width4to3}"
           Height="{Binding Height4to3}"
-          Margin="0,0,20,14"
           ColumnDefinitions="*"
           RowDefinitions="*">
         

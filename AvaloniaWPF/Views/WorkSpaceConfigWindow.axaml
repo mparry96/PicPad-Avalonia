@@ -1,0 +1,70 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:viewModels="clr-namespace:AvaloniaWPF.ViewModels"
+        mc:Ignorable="d" 
+        d:DesignWidth="600" 
+        d:DesignHeight="300"
+        x:DataType="viewModels:WorkSpaceConfigWindowViewModel"
+        Width="600"
+        Height="300"
+        x:Class="AvaloniaWPF.Views.WorkSpaceConfigWindow"
+        Background="#FF373737"
+        Title="WorkSpace Configuration">
+    
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <viewModels:WorkSpaceConfigWindowViewModel />
+    </Design.DataContext>
+
+    <Grid ColumnDefinitions="Auto,*"
+          Margin="30"
+          ColumnSpacing="40"
+          RowSpacing="20"
+          RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+          HorizontalAlignment="Center">
+
+        <Label Grid.Column="0" Grid.Row="0" VerticalAlignment="Center">
+            Name
+        </Label>
+
+        <TextBox Grid.Column="1" Grid.Row="0" 
+                 Text="{Binding WorkSpaceToConfigure.WorkSpaceId , FallbackValue='' }"
+                 MinWidth="300" 
+                 PlaceholderText="*WorkSpace Name*">
+        </TextBox>
+
+        <Label Grid.Column="0" Grid.Row="1" VerticalAlignment="Center">
+            File Path
+        </Label>
+
+        <TextBox Grid.Column="1" Grid.Row="1" 
+                 Text="{Binding WorkSpaceToConfigure.DirectoryPath , FallbackValue='' }"
+                 MinWidth="300" 
+                 PlaceholderText="*File Path To Images/Notes*">
+        </TextBox>
+
+
+        <StackPanel Grid.Row="5" Grid.Column="0" HorizontalAlignment="Center"
+                    Spacing="30"
+                    Orientation="Horizontal" Grid.ColumnSpan="2">
+            
+            <Button MinWidth="120" Background="Maroon"
+                    FontWeight="Bold"
+                    HorizontalContentAlignment="Center">
+                Delete
+            </Button>
+
+            <Button MinWidth="120" Background="DarkGreen"
+                    FontWeight="Bold"
+                    HorizontalContentAlignment="Center">
+                Save
+            </Button>
+
+        </StackPanel>
+
+
+    </Grid>
+</Window>

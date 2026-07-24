@@ -39,81 +39,82 @@
 
                     <Grid HorizontalAlignment="Stretch"
                           Margin="20"
-                          ColumnSpacing="40"
+                          ColumnSpacing="50"
                           ColumnDefinitions="Auto,Auto,Auto,Auto,Auto"
                           RowDefinitions="58">
 
-                        <!-- Paste From Clipboard Button-->
-                        <Button Width="200"
-                                BorderThickness="0"
-                                Classes="newButton"
-                                Background="Aqua">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Foreground="Black" 
-                                           FontSize="20"
-                                           FontWeight="Bold"
-                                           VerticalAlignment="Center">Paste</TextBlock>
-                                <Image Source="/Views/Resources/MainWindowIcon/add.png"
-                                       Margin="8"
-                                       RenderOptions.BitmapInterpolationMode="HighQuality">
-                                </Image>
-                            </StackPanel>
-                        </Button>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                            <!-- Paste From Clipboard Button-->
+                            <Button Width="200"
+                                    Classes="newButton"
+                                    Background="Aqua">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Foreground="Black" 
+                                               FontSize="20"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center">Paste</TextBlock>
+                                    <Image Source="/Views/Resources/MainWindowIcon/add.png"
+                                           Margin="8"
+                                           RenderOptions.BitmapInterpolationMode="HighQuality">
+                                    </Image>
+                                </StackPanel>
+                            </Button>
 
-                        <!-- Delete All Button-->
-                        <Button Width="200"
-                                Grid.Column="1"
-                                BorderThickness="0"
-                                Classes="newButton"
-                                Background="Aqua">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Foreground="Black" 
-                                           FontSize="20"
-                                           FontWeight="Bold"
-                                           VerticalAlignment="Center">Delete</TextBlock>
-                                <Image Source="/Views/Resources/MainWindowIcon/Delete.png"
+                            <!-- Delete All Button-->
+                            <Button Width="200"
+                                    Classes="newButton"
+                                    Background="Aqua">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Foreground="Black" 
+                                               FontSize="20"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center">Delete</TextBlock>
+                                    <Image Source="/Views/Resources/MainWindowIcon/Delete.png"
+                                           Margin="8"
+                                           RenderOptions.BitmapInterpolationMode="HighQuality">
+                                    </Image>
+                                </StackPanel>
+                            </Button>
+                            
+                        </StackPanel>
+                        
+                      
+                        
+                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                            <!--Workspace Combobox-->
+                            <!--User Control Box Size Combobox-->
+                            <ComboBox  VerticalAlignment="Stretch"    
+                                       MinWidth="400"   
+                                       FontSize="20"
+                                       ItemsSource="{Binding WorkSpaceCombobox}"
+                                       SelectedItem="{Binding SelectedWorkSpace}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding DisplayName}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        
+                            <!--Configure Workspace Button-->
+                            <Button Width="110"
+                                    Command="{Binding ConfigureWorkspaceCommand}"
+                                    BorderThickness="0"
+                                    Classes="newButton"
+                                    Background="Aqua"
+                                    ToolTip.Tip="Configure Workspace">
+
+                                <Image Source="/Views/Resources/MainWindowIcon/WorkSpace.png"
                                        Margin="8"
                                        RenderOptions.BitmapInterpolationMode="HighQuality">
                                 </Image>
-                            </StackPanel>
-                        </Button>
-                        
-                        <!--Workspace Combobox-->
-                        <!--User Control Box Size Combobox-->
-                        <ComboBox  Grid.Column="2"    
-                                   VerticalAlignment="Stretch"    
-                                   MinWidth="400"   
-                                   FontSize="20"
-                                   ItemsSource="{Binding WorkSpaceCombobox}"
-                                   SelectedItem="{Binding SelectedWorkSpace}">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding DisplayName}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
+                            </Button>
+                        </StackPanel>
                         
                         
-                        
-                        <!-- <ComboBox Grid.Column="2"  -->
-                        <!--           VerticalAlignment="Stretch"  -->
-                        <!--           MinWidth="400" -->
-                        <!--           SelectedIndex="0" -->
-                        <!--           FontSize="20"> -->
-                        <!--     <ComboBoxItem> -->
-                        <!--         Default -->
-                        <!--     </ComboBoxItem> -->
-                        <!--     <ComboBoxItem> -->
-                        <!--         Work -->
-                        <!--     </ComboBoxItem> -->
-                        <!--     <ComboBoxItem> -->
-                        <!--         Home -->
-                        <!--     </ComboBoxItem> -->
-                        <!-- </ComboBox> -->
-                        
+             
                         
                         <!--User Control Box Size Combobox-->
-                        <ComboBox  Grid.Column="3"    
+                        <ComboBox  Grid.Column="4"    
                                    VerticalAlignment="Stretch"    
                                    MinWidth="400"   
                                    FontSize="20"
