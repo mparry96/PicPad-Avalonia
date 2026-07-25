@@ -16,15 +16,17 @@ namespace AvaloniaWPF.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
-    [ObservableProperty] private ObservableCollection<UserControlBoxViewModel> imageBoxUserControlList;
+    [ObservableProperty] private ObservableCollection<UserControlBoxViewModel>? imageBoxUserControlList;
 
     [ObservableProperty] private ObservableCollection<BoxSizeCombobox> boxSizeCombobox;
 
     [ObservableProperty] private BoxSizeCombobox? selectedBoxSize;
+    
+    [ObservableProperty] private WorkSpaceComboBox? selectedWorkSpace;
 
     [ObservableProperty] private ObservableCollection<WorkSpaceComboBox> workSpaceCombobox;
 
-    [ObservableProperty] private WorkSpaceComboBox? selectedWorkSpace;
+
 
     [RelayCommand]
     private async Task ConfigureWorkspace()
@@ -45,8 +47,41 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             await configWorkSpaceWindow.ShowDialog(owner);
         }
+
+
+        // Updates the WorkSpace combobox to reflect changes made via the Workspace Config Edit Window
+        // The currently selected one is also updated to be the new updated one
+
+        string? newWorkSpaceId = (configWorkSpaceWindow.DataContext as WorkSpaceConfigWindowViewModel)
+            ?.WorkSpaceToConfigure?.WorkSpaceId;
+
+        string? newWorkSpacePath = (configWorkSpaceWindow.DataContext as WorkSpaceConfigWindowViewModel)
+            ?.WorkSpaceToConfigure?.DirectoryPath;
+
+        if (!string.IsNullOrEmpty(newWorkSpaceId) && !string.IsNullOrEmpty(newWorkSpacePath))
+        {
+            WorkSpaceComboBox newWsSelected = new WorkSpaceComboBox(newWorkSpaceId, newWorkSpacePath);
+
+            if (SelectedWorkSpace != null)
+            {
+                int index = WorkSpaceCombobox.IndexOf(SelectedWorkSpace);
+                WorkSpaceCombobox[index] = newWsSelected;
+            }
+
+            SelectedWorkSpace = newWsSelected;
+            
+            LoadImagesFromPath(newWorkSpacePath); // Load images from the new path
+        }
     }
 
+    partial void OnSelectedWorkSpaceChanged(WorkSpaceComboBox? value)
+    {
+        if (!string.IsNullOrEmpty(SelectedWorkSpace?.DirectoryPath))
+        {
+            // Load Images into the MainWindow's User Controls
+            LoadImagesFromPath(SelectedWorkSpace.DirectoryPath);
+        }
+    }
 
     partial void OnSelectedBoxSizeChanged(BoxSizeCombobox? value)
     {
@@ -77,36 +112,14 @@ public partial class MainWindowViewModel : ViewModelBase
             }
         }
 
-        // Load Images into the MainWindow's User Controls
-        Dictionary<string, ImageInfo> imagesDict = ImageLoader.GetImages("/home/mparry/Pictures/Screenshots");
-        ImageBoxUserControlList = new ObservableCollection<UserControlBoxViewModel>();
-
-        foreach (var img in imagesDict)
-        {
-            if (SelectedBoxSize != null)
-            {
-                ImageBoxUserControlList.Add(new UserControlBoxViewModel()
-                {
-                    Width4to3 = SelectedBoxSize.BoxWidth,
-                    Height4to3 = SelectedBoxSize.BoxHeight,
-                    SelectedImage = img.Value.Image
-                });
-            }
-        }
 
         // Populate workspaces combobox
         var workspaces = new List<WorkSpaceComboBox>(); // Temporary variable, pre "Order by"
         HashSet<string> addedWorkspaces = []; // prevents duplicates
 
-        foreach (var img in imagesDict)
-        {
-            if (string.IsNullOrEmpty(img.Value.FolderName)) continue;
-
-            if (addedWorkspaces.Add(img.Value.FolderName))
-            {
-                workspaces.Add(new WorkSpaceComboBox(img.Value.FolderName, "/home/mparry/Pictures/Screenshots"));
-            }
-        }
+        workspaces.Add(new WorkSpaceComboBox("WK1", "/home/mparry/Pictures/Screenshots/temp/WK1/"));
+        workspaces.Add(new WorkSpaceComboBox("WK2", "/home/mparry/Pictures/Screenshots/temp/WK2/"));
+        workspaces.Add(new WorkSpaceComboBox("WK3", "/home/mparry/Pictures/Screenshots/temp/WK3/"));
 
         WorkSpaceCombobox = new ObservableCollection<WorkSpaceComboBox>(
             workspaces.OrderBy(x => x.WorkSpaceId, StringComparer.OrdinalIgnoreCase)
@@ -120,6 +133,25 @@ public partial class MainWindowViewModel : ViewModelBase
             if (ws.WorkSpaceId == initialWorkspace)
             {
                 SelectedWorkSpace = ws;
+            }
+        }
+    }
+
+    private void LoadImagesFromPath(string path)
+    {
+        Dictionary<string, ImageInfo> imagesDict = ImageLoader.GetImages(path);
+        ImageBoxUserControlList = new ObservableCollection<UserControlBoxViewModel>();
+
+        foreach (var img in imagesDict)
+        {
+            if (SelectedBoxSize != null)
+            {
+                ImageBoxUserControlList.Add(new UserControlBoxViewModel()
+                {
+                    Width4to3 = SelectedBoxSize.BoxWidth,
+                    Height4to3 = SelectedBoxSize.BoxHeight,
+                    SelectedImage = img.Value.Image
+                });
             }
         }
     }
