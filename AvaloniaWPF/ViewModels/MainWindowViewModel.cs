@@ -100,6 +100,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public MainWindowViewModel()
     {
+        LoggingWithSerilog.LoggingWithSerilogStart();
+        
         BoxSizeCombobox = PopulateBoxSizes.PopulateBoxSizeCombobox(); // populates sizes combobox 400x300 etc
 
         // Sets initial selected User Control size

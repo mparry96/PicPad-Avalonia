@@ -19,6 +19,8 @@ public static class PopulateBoxSizes
         BoxSizeCombobox opt3 = new BoxSizeCombobox(500, 375);
         BoxSizeCombobox.Add(opt3);
         
+        LoggingWithSerilog.Logger($"Populated {BoxSizeCombobox.Count} BoxSizes");
+        
         return BoxSizeCombobox;
     }
 }
