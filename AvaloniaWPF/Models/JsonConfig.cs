@@ -5,8 +5,8 @@ namespace AvaloniaWPF.Models;
 public class JsonConfig
 {
     public Resolution? WindowResolution { get; set; }
-    
-    public Collection<WorkSpaceComboBox>? WorkSpaces { get; set; }
+    public WorkSpaceComboBox? SelectedWorkSpace { get; set; }
+    public ObservableCollection<WorkSpaceComboBox>? WorkSpaces { get; set; }
     
     
 }

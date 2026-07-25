@@ -4,9 +4,9 @@ using AvaloniaWPF.Models;
 
 namespace AvaloniaWPF.Helper;
 
-[JsonSerializable(typeof(ObservableCollection<WorkSpaceComboBox>))]
+[JsonSerializable(typeof(JsonConfig))]
 [JsonSourceGenerationOptions(WriteIndented = true)]
-public partial class JsonSerializableObsColWSComBox : JsonSerializerContext
+public partial class JsonSerializableObsColJsonConfig : JsonSerializerContext
 {
     
 }

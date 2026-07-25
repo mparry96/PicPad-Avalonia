@@ -7,7 +7,7 @@ using AvaloniaWPF.Models;
 
 namespace AvaloniaWPF.Helper;
 
-public class ConfigManager
+public static class ConfigManager
 {
     private static string GetConfigFilePath()
     {
@@ -15,7 +15,7 @@ public class ConfigManager
         string homeDirectory = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         
         // Define the config directory (usually ~/.config/YourAppName)
-        string configDirectory = Path.Combine(homeDirectory, "Quick-FreeRDP");
+        string configDirectory = Path.Combine(homeDirectory, "PicPad-Avalonia");
         
         LoggingWithSerilog.Logger($"configDirectory: {configDirectory}");
   
@@ -30,14 +30,14 @@ public class ConfigManager
         return Path.Combine(configDirectory, "config.json");
     }
 
-    public static void SaveConfig(ObservableCollection<WorkSpaceComboBox> rdpItems)
+    public static void SaveConfig(JsonConfig jsonConfig)
     {
         try
         {
             string filePath = GetConfigFilePath();
             
             // Serialize the config object to JSON
-            string json = JsonSerializer.Serialize(rdpItems, JsonSerializableObsColWSComBox.Default.ObservableCollectionWorkSpaceComboBox);
+            string json = JsonSerializer.Serialize(jsonConfig, JsonSerializableObsColJsonConfig.Default.JsonConfig);
             
             LoggingWithSerilog.Logger($"json config Serialized");
 
@@ -51,9 +51,9 @@ public class ConfigManager
         }
     }
 
-    public static ObservableCollection<WorkSpaceComboBox> LoadConfig()
+    public static JsonConfig LoadConfig()
     {
-        ObservableCollection<WorkSpaceComboBox> returnValue = [];
+        JsonConfig returnValue = new JsonConfig();
         try
         {
             string filePath = GetConfigFilePath();
@@ -65,7 +65,7 @@ public class ConfigManager
                 string json = File.ReadAllText(filePath);
                 returnValue = JsonSerializer.Deserialize(
                     json,
-                    JsonSerializableObsColWSComBox.Default.ObservableCollectionWorkSpaceComboBox
+                    JsonSerializableObsColJsonConfig.Default.JsonConfig
                 )!;
                 
                 return returnValue;

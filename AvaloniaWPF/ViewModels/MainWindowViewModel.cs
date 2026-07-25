@@ -21,12 +21,10 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private ObservableCollection<BoxSizeCombobox> boxSizeCombobox;
 
     [ObservableProperty] private BoxSizeCombobox? selectedBoxSize;
-    
+
     [ObservableProperty] private WorkSpaceComboBox? selectedWorkSpace;
 
-    [ObservableProperty] private ObservableCollection<WorkSpaceComboBox> workSpaceCombobox;
-
-
+    [ObservableProperty] private ObservableCollection<WorkSpaceComboBox>? workSpaceCombobox;
 
     [RelayCommand]
     private async Task ConfigureWorkspace()
@@ -49,8 +47,8 @@ public partial class MainWindowViewModel : ViewModelBase
         }
 
 
-        // Updates the WorkSpace combobox to reflect changes made via the Workspace Config Edit Window
-        // The currently selected one is also updated to be the new updated one
+      
+   
 
         string? newWorkSpaceId = (configWorkSpaceWindow.DataContext as WorkSpaceConfigWindowViewModel)
             ?.WorkSpaceToConfigure?.WorkSpaceId;
@@ -58,24 +56,41 @@ public partial class MainWindowViewModel : ViewModelBase
         string? newWorkSpacePath = (configWorkSpaceWindow.DataContext as WorkSpaceConfigWindowViewModel)
             ?.WorkSpaceToConfigure?.DirectoryPath;
 
-        if (!string.IsNullOrEmpty(newWorkSpaceId) && !string.IsNullOrEmpty(newWorkSpacePath))
+        if (string.IsNullOrEmpty(newWorkSpaceId) || string.IsNullOrEmpty(newWorkSpacePath))
         {
-            WorkSpaceComboBox newWsSelected = new WorkSpaceComboBox(newWorkSpaceId, newWorkSpacePath);
-
-            if (SelectedWorkSpace != null)
-            {
-                int index = WorkSpaceCombobox.IndexOf(SelectedWorkSpace);
-                WorkSpaceCombobox[index] = newWsSelected;
-            }
-
-            SelectedWorkSpace = newWsSelected;
-            
-            LoadImagesFromPath(newWorkSpacePath); // Load images from the new path
+            return;
         }
+        
+        // Updates the WorkSpace combobox to reflect changes made via the Workspace Config Edit Window
+        WorkSpaceComboBox newWsSelected = new WorkSpaceComboBox(newWorkSpaceId, newWorkSpacePath);
+        if (SelectedWorkSpace != null)
+        {
+            int index = WorkSpaceCombobox.IndexOf(SelectedWorkSpace);
+            WorkSpaceCombobox[index] = newWsSelected;
+        }
+        SelectedWorkSpace = newWsSelected; // Update currently selected workspace
+        LoadImagesFromPath(newWorkSpacePath); // Load images from the new path
+
+        SaveConfig();
+
     }
+
+    private void SaveConfig()
+    {
+        // Save changes to config
+        JsonConfig jsonConfig = new JsonConfig()
+        {
+            WorkSpaces = WorkSpaceCombobox,
+            SelectedWorkSpace = SelectedWorkSpace
+        };
+        ConfigManager.SaveConfig(jsonConfig);
+    }
+
 
     partial void OnSelectedWorkSpaceChanged(WorkSpaceComboBox? value)
     {
+        SaveConfig();
+        
         if (!string.IsNullOrEmpty(SelectedWorkSpace?.DirectoryPath))
         {
             // Load Images into the MainWindow's User Controls
@@ -102,7 +117,26 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         LoggingWithSerilog.LoggingWithSerilogStart();
         
-        BoxSizeCombobox = PopulateBoxSizes.PopulateBoxSizeCombobox(); // populates sizes combobox 400x300 etc
+        // Load Config to the MainWindow visuals
+        var jsonConfig = ConfigManager.LoadConfig();
+        if (jsonConfig.WorkSpaces != null)
+        {
+            WorkSpaceCombobox = jsonConfig.WorkSpaces;
+        }
+        if (jsonConfig.SelectedWorkSpace != null)
+        {
+            if (WorkSpaceCombobox != null)
+                foreach (var ws in WorkSpaceCombobox)
+                {
+                    if (ws.WorkSpaceId == jsonConfig.SelectedWorkSpace.WorkSpaceId)
+                    {
+                        SelectedWorkSpace = ws;
+                    }
+                }
+        }
+        
+        // populates sizes combobox 400x300 etc
+        BoxSizeCombobox = PopulateBoxSizes.PopulateBoxSizeCombobox(); 
 
         // Sets initial selected User Control size
         int idInitialBoxSize = 1;
@@ -111,30 +145,6 @@ public partial class MainWindowViewModel : ViewModelBase
             if (sizeCombobox.Id == idInitialBoxSize)
             {
                 SelectedBoxSize = sizeCombobox;
-            }
-        }
-
-
-        // Populate workspaces combobox
-        var workspaces = new List<WorkSpaceComboBox>(); // Temporary variable, pre "Order by"
-        HashSet<string> addedWorkspaces = []; // prevents duplicates
-
-        workspaces.Add(new WorkSpaceComboBox("WK1", "/home/mparry/Pictures/Screenshots/temp/WK1/"));
-        workspaces.Add(new WorkSpaceComboBox("WK2", "/home/mparry/Pictures/Screenshots/temp/WK2/"));
-        workspaces.Add(new WorkSpaceComboBox("WK3", "/home/mparry/Pictures/Screenshots/temp/WK3/"));
-
-        WorkSpaceCombobox = new ObservableCollection<WorkSpaceComboBox>(
-            workspaces.OrderBy(x => x.WorkSpaceId, StringComparer.OrdinalIgnoreCase)
-        );
-
-
-        // Sets initial selected WorkSpace
-        string initialWorkspace = "Default";
-        foreach (var ws in WorkSpaceCombobox)
-        {
-            if (ws.WorkSpaceId == initialWorkspace)
-            {
-                SelectedWorkSpace = ws;
             }
         }
     }
@@ -157,4 +167,19 @@ public partial class MainWindowViewModel : ViewModelBase
             }
         }
     }
+
+    // private void PopulateWorkspaces()
+    // {
+    //     // Populate workspaces combobox
+    //     var workspaces = new List<WorkSpaceComboBox>(); // Temporary variable, pre "Order by"
+    //     HashSet<string> addedWorkspaces = []; // prevents duplicates
+    //
+    //     workspaces.Add(new WorkSpaceComboBox("WK1", "/home/mparry/Pictures/Screenshots/temp/WK1/"));
+    //     workspaces.Add(new WorkSpaceComboBox("WK2", "/home/mparry/Pictures/Screenshots/temp/WK2/"));
+    //     workspaces.Add(new WorkSpaceComboBox("WK3", "/home/mparry/Pictures/Screenshots/temp/WK3/"));
+    //     
+    //     WorkSpaceCombobox = new ObservableCollection<WorkSpaceComboBox>(
+    //         workspaces.OrderBy(x => x.WorkSpaceId, StringComparer.OrdinalIgnoreCase)
+    //     );
+    // }
 }

@@ -23,8 +23,8 @@
         
         <Image Source="{Binding SelectedImage}"
                 Stretch="Uniform" 
-               HorizontalAlignment="Stretch"
-               VerticalAlignment="Stretch">
+                RenderOptions.BitmapInterpolationMode="HighQuality"
+>
             
             
             
