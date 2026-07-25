@@ -11,8 +11,8 @@
         Icon="/Assets/avalonia-logo.ico"
         MinWidth="440"
         MinHeight="460"
-        Width="980"
-        Height="800"
+        Width="{Binding WindowWidth, FallbackValue=980 , Mode=TwoWay}"
+        Height="{Binding WindowHeight, FallbackValue=800 , Mode=TwoWay}"
         Background="#FF373737"
         Title="Picture Notepad">
 

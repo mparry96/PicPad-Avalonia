@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
@@ -16,6 +17,10 @@ namespace AvaloniaWPF.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
+    [ObservableProperty] private double windowWidth = 980;
+
+    [ObservableProperty] private double windowHeight = 800;
+
     [ObservableProperty] private ObservableCollection<UserControlBoxViewModel>? imageBoxUserControlList;
 
     [ObservableProperty] private ObservableCollection<BoxSizeCombobox> boxSizeCombobox;
@@ -25,6 +30,26 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private WorkSpaceComboBox? selectedWorkSpace;
 
     [ObservableProperty] private ObservableCollection<WorkSpaceComboBox>? workSpaceCombobox;
+
+
+    public MainWindowViewModel()
+    {
+        LoggingWithSerilog.LoggingWithSerilogStart();
+
+        // populates sizes combobox 400x300 etc
+        BoxSizeCombobox = PopulateBoxSizes.PopulateBoxSizeCombobox();
+
+        // Load Config to the MainWindow visuals
+        var conf = LoadConfigForGui();
+
+        if (!string.IsNullOrEmpty((conf.SelectedWorkSpace?.DirectoryPath)))
+        {
+            LoadImagesFromPath(conf.SelectedWorkSpace.DirectoryPath);
+        }
+      
+    }
+
+    #region Relay Commands
 
     [RelayCommand]
     private async Task ConfigureWorkspace()
@@ -40,15 +65,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
         Window? owner = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)
             ?.MainWindow;
+        if (owner != null) await configWorkSpaceWindow.ShowDialog(owner);
 
-        if (owner != null)
-        {
-            await configWorkSpaceWindow.ShowDialog(owner);
-        }
-
-
-      
-   
 
         string? newWorkSpaceId = (configWorkSpaceWindow.DataContext as WorkSpaceConfigWindowViewModel)
             ?.WorkSpaceToConfigure?.WorkSpaceId;
@@ -60,37 +78,39 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             return;
         }
-        
+
         // Updates the WorkSpace combobox to reflect changes made via the Workspace Config Edit Window
         WorkSpaceComboBox newWsSelected = new WorkSpaceComboBox(newWorkSpaceId, newWorkSpacePath);
-        if (SelectedWorkSpace != null)
+        if (SelectedWorkSpace != null && WorkSpaceCombobox != null)
         {
             int index = WorkSpaceCombobox.IndexOf(SelectedWorkSpace);
             WorkSpaceCombobox[index] = newWsSelected;
         }
+
         SelectedWorkSpace = newWsSelected; // Update currently selected workspace
         LoadImagesFromPath(newWorkSpacePath); // Load images from the new path
-
-        SaveConfig();
-
+        SaveConfigFromGui();
     }
 
-    private void SaveConfig()
+    #endregion
+
+
+    #region OnChange Methods
+
+    partial void OnWindowWidthChanged(double value)
     {
-        // Save changes to config
-        JsonConfig jsonConfig = new JsonConfig()
-        {
-            WorkSpaces = WorkSpaceCombobox,
-            SelectedWorkSpace = SelectedWorkSpace
-        };
-        ConfigManager.SaveConfig(jsonConfig);
+        SaveConfigFromGui();
     }
 
+    partial void OnWindowHeightChanged(double value)
+    {
+        SaveConfigFromGui();
+    }
 
     partial void OnSelectedWorkSpaceChanged(WorkSpaceComboBox? value)
     {
-        SaveConfig();
-        
+        SaveConfigFromGui();
+
         if (!string.IsNullOrEmpty(SelectedWorkSpace?.DirectoryPath))
         {
             // Load Images into the MainWindow's User Controls
@@ -110,51 +130,80 @@ public partial class MainWindowViewModel : ViewModelBase
             uc.Height4to3 = value.BoxHeight;
             uc.Width4to3 = value.BoxWidth;
         }
+
+        SaveConfigFromGui();
     }
 
+    #endregion
 
-    public MainWindowViewModel()
+
+    #region Private Methods
+
+    private void SaveConfigFromGui()
     {
-        LoggingWithSerilog.LoggingWithSerilogStart();
-        
-        // Load Config to the MainWindow visuals
-        var jsonConfig = ConfigManager.LoadConfig();
+        JsonConfig jsonConfig = ConfigManager.LoadConfig();
+
+        jsonConfig.WorkSpaces = WorkSpaceCombobox;
+        jsonConfig.SelectedWorkSpace = SelectedWorkSpace;
+        jsonConfig.BoxSizeId = SelectedBoxSize?.Id ?? 1;
+
+        Window? owner = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)
+            ?.MainWindow;
+
+        // WindowResolution will remain unchanged from the LoadConfig result unless the owner window exists
+        if (owner != null)
+        {
+            jsonConfig.WindowResolution = new MainWindowResolution()
+            {
+                WindowWidth = owner.Width,
+                WindowHeight = owner.Height
+            };
+        }
+
+        ConfigManager.SaveConfig(jsonConfig);
+    }
+
+    private JsonConfig LoadConfigForGui()
+    {
+        JsonConfig jsonConfig = ConfigManager.LoadConfig();
         if (jsonConfig.WorkSpaces != null)
         {
             WorkSpaceCombobox = jsonConfig.WorkSpaces;
         }
-        if (jsonConfig.SelectedWorkSpace != null)
-        {
-            if (WorkSpaceCombobox != null)
-                foreach (var ws in WorkSpaceCombobox)
-                {
-                    if (ws.WorkSpaceId == jsonConfig.SelectedWorkSpace.WorkSpaceId)
-                    {
-                        SelectedWorkSpace = ws;
-                    }
-                }
-        }
-        
-        // populates sizes combobox 400x300 etc
-        BoxSizeCombobox = PopulateBoxSizes.PopulateBoxSizeCombobox(); 
 
-        // Sets initial selected User Control size
-        int idInitialBoxSize = 1;
-        foreach (BoxSizeCombobox sizeCombobox in BoxSizeCombobox)
+        if (WorkSpaceCombobox != null && jsonConfig.SelectedWorkSpace != null)
         {
-            if (sizeCombobox.Id == idInitialBoxSize)
+            foreach (WorkSpaceComboBox ws in WorkSpaceCombobox)
             {
-                SelectedBoxSize = sizeCombobox;
+                if (ws.WorkSpaceId == jsonConfig.SelectedWorkSpace.WorkSpaceId)
+                {
+                    SelectedWorkSpace = ws;
+                }
             }
         }
+
+        foreach (var bs in BoxSizeCombobox)
+        {
+            if (bs.Id == jsonConfig.BoxSizeId)
+            {
+                SelectedBoxSize = bs;
+            }
+        }
+
+        SelectedBoxSize ??= BoxSizeCombobox[0];
+
+        WindowWidth = jsonConfig.WindowResolution?.WindowWidth ?? 980;
+        WindowHeight = jsonConfig.WindowResolution?.WindowHeight ?? 800;
+
+        return jsonConfig;
     }
 
     private void LoadImagesFromPath(string path)
     {
         Dictionary<string, ImageInfo> imagesDict = ImageLoader.GetImages(path);
-        ImageBoxUserControlList = new ObservableCollection<UserControlBoxViewModel>();
+        ImageBoxUserControlList = [];
 
-        foreach (var img in imagesDict)
+        foreach (KeyValuePair<string, ImageInfo> img in imagesDict)
         {
             if (SelectedBoxSize != null)
             {
@@ -168,18 +217,5 @@ public partial class MainWindowViewModel : ViewModelBase
         }
     }
 
-    // private void PopulateWorkspaces()
-    // {
-    //     // Populate workspaces combobox
-    //     var workspaces = new List<WorkSpaceComboBox>(); // Temporary variable, pre "Order by"
-    //     HashSet<string> addedWorkspaces = []; // prevents duplicates
-    //
-    //     workspaces.Add(new WorkSpaceComboBox("WK1", "/home/mparry/Pictures/Screenshots/temp/WK1/"));
-    //     workspaces.Add(new WorkSpaceComboBox("WK2", "/home/mparry/Pictures/Screenshots/temp/WK2/"));
-    //     workspaces.Add(new WorkSpaceComboBox("WK3", "/home/mparry/Pictures/Screenshots/temp/WK3/"));
-    //     
-    //     WorkSpaceCombobox = new ObservableCollection<WorkSpaceComboBox>(
-    //         workspaces.OrderBy(x => x.WorkSpaceId, StringComparer.OrdinalIgnoreCase)
-    //     );
-    // }
+    #endregion
 }
