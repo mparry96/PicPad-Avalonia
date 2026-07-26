@@ -2,16 +2,20 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Shapes;
 using AvaloniaWPF.Helper;
 using AvaloniaWPF.Models;
 using AvaloniaWPF.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Path = System.IO.Path;
+
 
 namespace AvaloniaWPF.ViewModels;
 
@@ -46,7 +50,6 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             LoadImagesFromPath(conf.SelectedWorkSpace.DirectoryPath);
         }
-      
     }
 
     #region Relay Commands
@@ -207,7 +210,7 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             if (SelectedBoxSize != null)
             {
-                ImageBoxUserControlList.Add(new UserControlBoxViewModel()
+                ImageBoxUserControlList.Add(new UserControlBoxViewModel(Path.Combine(path, img.Key))
                 {
                     Width4to3 = SelectedBoxSize.BoxWidth,
                     Height4to3 = SelectedBoxSize.BoxHeight,
