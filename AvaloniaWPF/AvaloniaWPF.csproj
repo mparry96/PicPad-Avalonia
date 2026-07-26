@@ -17,6 +17,8 @@
         <AvaloniaResource Include="Views\Resources\MainWindowIcon\add.png" />
         <None Remove="Views\Resources\MainWindowIcon\WorkSpace.png" />
         <AvaloniaResource Include="Views\Resources\MainWindowIcon\WorkSpace.png" />
+        <None Remove="Views\Resources\UserControlBoxIcon\Magnify.png" />
+        <AvaloniaResource Include="Views\Resources\UserControlBoxIcon\Magnify.png" />
     </ItemGroup>
 
     <ItemGroup>

@@ -4,33 +4,61 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:viewModels="clr-namespace:AvaloniaWPF.ViewModels"
              mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="300"
-             x:Class="AvaloniaWPF.Views.UserControlBox" BorderBrush="Red" BorderThickness="5"
+             x:Class="AvaloniaWPF.Views.UserControlBox" BorderBrush="White" BorderThickness="3"
              x:DataType="viewModels:UserControlBoxViewModel">
-
 
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <viewModels:UserControlBoxViewModel />
     </Design.DataContext>
-    
-    
+
+
     <Grid x:Name="MasterGrid"
           Width="{Binding Width4to3}"
           Height="{Binding Height4to3}"
           ColumnDefinitions="*"
           RowDefinitions="*">
-        
+
         <Image Source="{Binding SelectedImage}"
-                Stretch="Uniform" 
-                RenderOptions.BitmapInterpolationMode="HighQuality"
->
-            
-            
-            
+               Stretch="Uniform"
+               RenderOptions.BitmapInterpolationMode="HighQuality">
         </Image>
-        
-        
+
+
+        <Grid ColumnDefinitions="*,*"
+              RowDefinitions="*,*">
+
+            <!--View Button-->
+            <Grid Grid.Row="0" Grid.Column="0"
+                  PointerEntered="OverlayGrid_OnPointerEntered"
+                  PointerExited="InputElement_OnPointerExited"
+                  Background="Transparent"
+                  Opacity="0.5">
+                <Border IsVisible="{Binding ViewButtonVisible}"
+                        BorderBrush="Black"
+                        CornerRadius="0"
+                        BorderThickness="0,0,2,2"
+                        Background="#FF6F61"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch">
+                    <Grid ColumnDefinitions="*" RowDefinitions="*">
+                        <Button Command="{Binding ViewImageCommand}"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch">
+
+                            <Image Source="/Views/Resources/UserControlBoxIcon/Magnify.png"
+                                   Margin="8"
+                                   IsHitTestVisible="False" />
+                        </Button>
+
+                    </Grid>
+                </Border>
+            </Grid>
+
+
+        </Grid>
+
     </Grid>
 
 
