@@ -13,17 +13,6 @@ public partial class UserControlBox : UserControl
         InitializeComponent();
     }
 
-    private void View_OnPointerEntered(object? sender, PointerEventArgs e)
-    {
-        (this.DataContext as UserControlBoxViewModel)?.ViewButtonVisible = true;
-    }
-
-    private void View_OnPointerExited(object? sender, PointerEventArgs e)
-    {
-        (this.DataContext as UserControlBoxViewModel)?.ViewButtonVisible = false;
-    }
-    
-    
     private void Edit_OnPointerEntered(object? sender, PointerEventArgs e)
     {
         (this.DataContext as UserControlBoxViewModel)?.EditButtonVisible = true;
@@ -34,5 +23,34 @@ public partial class UserControlBox : UserControl
         (this.DataContext as UserControlBoxViewModel)?.EditButtonVisible = false;
     }
     
+    private void Save_OnPointerEntered(object? sender, PointerEventArgs e)
+    {
+        (this.DataContext as UserControlBoxViewModel)?.SaveButtonVisible = true;
+    }
+
+    private void Save_OnPointerExited(object? sender, PointerEventArgs e)
+    {
+        (this.DataContext as UserControlBoxViewModel)?.SaveButtonVisible = false;
+    }
+
+    private void Copy_OnPointerEntered(object? sender, PointerEventArgs e)
+    {
+        (this.DataContext as UserControlBoxViewModel)?.CopyButtonVisible = true;
+    }
+
+    private void Copy_OnPointerExited(object? sender, PointerEventArgs e)
+    {
+        (this.DataContext as UserControlBoxViewModel)?.CopyButtonVisible = false;
+    }
     
+    
+    private void Delete_OnPointerEntered(object? sender, PointerEventArgs e)
+    {
+        (this.DataContext as UserControlBoxViewModel)?.DeleteButtonVisible = true;
+    }
+
+    private void Delete_OnPointerExited(object? sender, PointerEventArgs e)
+    {
+        (this.DataContext as UserControlBoxViewModel)?.DeleteButtonVisible = false;
+    }
 }

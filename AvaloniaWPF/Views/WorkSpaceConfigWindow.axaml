@@ -7,9 +7,9 @@
         d:DesignWidth="600" 
         d:DesignHeight="300"
         x:DataType="viewModels:WorkSpaceConfigWindowViewModel"
+        x:Class="AvaloniaWPF.Views.WorkSpaceConfigWindow"
         Width="600"
         Height="300"
-        x:Class="AvaloniaWPF.Views.WorkSpaceConfigWindow"
         Background="#FF373737"
         Title="WorkSpace Configuration">
     

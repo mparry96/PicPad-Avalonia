@@ -2,17 +2,22 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:viewModels="clr-namespace:AvaloniaWPF.ViewModels"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
         Width="800"
         Height="600"
         x:Class="AvaloniaWPF.Views.EditWindow"
+        x:DataType="viewModels:EditWindowViewModel"
         WindowStartupLocation="CenterOwner"
         Background="#FF252525"
         Title="Image Preview and Edit">
 
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE-->
+        <viewModels:EditWindowViewModel />
+    </Design.DataContext>
 
-    <Grid PointerWheelChanged="InputElement_OnPointerWheelChanged"
-          RowDefinitions="Auto,*,Auto"
+    <Grid RowDefinitions="Auto,*,Auto"
           ColumnDefinitions="60,*">
 
         <Grid Grid.Column="0" Grid.Row="0" ColumnSpan="2">
@@ -127,12 +132,38 @@
 
         <!--Main Image Content -->
         <Border Grid.Column="1" Grid.Row="1"
+                
                 Margin="20,30,30,30"
-                Background="White"
-                BorderBrush="White"
-                BorderThickness="0"> <!--border thickness controls zoom/margin-->
-            <Viewbox>
-            </Viewbox>
+                Background="Black"
+                BorderBrush="Black"
+                
+                BorderThickness="{Binding ZoomSlider}"> <!--border thickness controls zoom/margin-->
+         <Grid>
+             <!--Image, which needs to be first, to be the bottom layer-->
+             <Viewbox>
+                 <Image x:Name="SingleImageBox"
+                        RenderOptions.BitmapInterpolationMode="HighQuality"
+                        Source="{Binding BitmapToEdit}">
+                     <Image.RenderTransform>
+                         <ScaleTransform
+                             ScaleX="{Binding ZoomSlider}"
+                             ScaleY="{Binding ZoomSlider}" />
+                     </Image.RenderTransform>
+                 </Image>
+             </Viewbox>
+
+             <ItemsControl>
+                 <ItemsControl.ItemsPanel>
+                     <ItemsPanelTemplate>
+                         <Canvas
+                             ClipToBounds="True"
+                             Background="Transparent" />
+                     </ItemsPanelTemplate>
+                 </ItemsControl.ItemsPanel>
+             </ItemsControl>
+             
+             
+         </Grid>
         </Border>
 
 
@@ -167,9 +198,11 @@
                     Zoom
                 </TextBlock>
                 <Slider Width="80" IsSnapToTickEnabled="True"
-                        TickFrequency="5"
+                        TickFrequency="0.1"
+                        Value="{Binding ZoomSlider}"
                         VerticalAlignment="Center"
-                        Minimum="0">
+                        Minimum="0.3"
+                        Maximum="2">
                 </Slider>
             </StackPanel>
 

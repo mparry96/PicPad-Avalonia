@@ -29,25 +29,26 @@
         <Grid ColumnDefinitions="*,*"
               RowDefinitions="*,*">
 
-            <!--View Button-->
+
+            <!--Edit/View Button-->
             <Grid Grid.Row="0" Grid.Column="0"
-                  PointerEntered="View_OnPointerEntered"
-                  PointerExited="View_OnPointerExited"
+                  PointerEntered="Edit_OnPointerEntered"
+                  PointerExited="Edit_OnPointerExited"
                   Background="Transparent"
-                  Opacity="0.5">
-                <Border IsVisible="{Binding ViewButtonVisible}"
+                  Opacity="0.7">
+                <Border IsVisible="{Binding EditButtonVisible}"
                         BorderBrush="Black"
                         CornerRadius="0"
                         BorderThickness="0,0,2,2"
-                        Background="#FF6F61"
+                        Background="#66C2FF"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch">
                     <Grid ColumnDefinitions="*" RowDefinitions="*">
-                        <Button Command="{Binding ViewImageCommand}"
+                        <Button Command="{Binding EditCommand}"
                                 HorizontalAlignment="Stretch"
                                 VerticalAlignment="Stretch">
 
-                            <Image Source="/Views/Resources/UserControlBoxIcon/Magnify.png"
+                            <Image Source="/Views/Resources/UserControlBoxIcon/edit.png"
                                    Margin="8"
                                    IsHitTestVisible="False" />
                         </Button>
@@ -55,28 +56,84 @@
                     </Grid>
                 </Border>
             </Grid>
-            
-            
-            <!--View Button-->
+
+
+            <!--Save Button-->
             <Grid Grid.Row="1" Grid.Column="0"
-                  PointerEntered="Edit_OnPointerEntered"
-                  PointerExited="Edit_OnPointerExited"
+                  PointerEntered="Save_OnPointerEntered"
+                  PointerExited="Save_OnPointerExited"
                   Background="Transparent"
-                  Opacity="0.6">
-                <Border IsVisible="{Binding EditButtonVisible}"
+                  Opacity="0.7">
+                <Border IsVisible="{Binding SaveButtonVisible}"
                         BorderBrush="Black"
                         CornerRadius="0"
                         BorderThickness="0,2,2,0"
+                        Background="#8FCB9B"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch">
+                    <Grid ColumnDefinitions="*" RowDefinitions="*">
+                        <Button Command="{Binding SaveCommand}"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch">
+
+                            <Image Source="/Views/Resources/UserControlBoxIcon/Save.png"
+                                   Margin="9"
+                                   IsHitTestVisible="False" />
+                        </Button>
+
+                    </Grid>
+                </Border>
+            </Grid>
+
+
+            <!--Copy Clipboard Button-->
+            <Grid Grid.Row="0" Grid.Column="1"
+                  PointerEntered="Copy_OnPointerEntered"
+                  PointerExited="Copy_OnPointerExited"
+                  Background="Transparent"
+                  Opacity="0.7">
+                <Border IsVisible="{Binding CopyButtonVisible}"
+                        BorderBrush="Black"
+                        CornerRadius="0"
+                        BorderThickness="2,0,0,2"
+                        Background="#F6E27F"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch">
+                    <Grid ColumnDefinitions="*" RowDefinitions="*">
+                        <Button Command="{Binding CopyCommand}"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch">
+
+                            <Image Source="/Views/Resources/UserControlBoxIcon/copy.png"
+                                   Margin="13"
+                                   IsHitTestVisible="False" />
+                        </Button>
+
+                    </Grid>
+                </Border>
+            </Grid>
+
+
+            <!--Copy Clipboard Button-->
+            <Grid Grid.Row="1" Grid.Column="1"
+                  PointerEntered="Delete_OnPointerEntered"
+                  PointerExited="Delete_OnPointerExited"
+                  Background="Transparent"
+                  Opacity="0.7">
+                <Border IsVisible="{Binding DeleteButtonVisible}"
+                        BorderBrush="Black"
+                        CornerRadius="0"
+                        BorderThickness="2,2,0,0"
                         Background="#FFB88C"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch">
                     <Grid ColumnDefinitions="*" RowDefinitions="*">
-                        <Button Command="{Binding EditImageCommand}"
+                        <Button Command="{Binding DeleteCommand}"
                                 HorizontalAlignment="Stretch"
                                 VerticalAlignment="Stretch">
 
-                            <Image Source="/Views/Resources/UserControlBoxIcon/edit.png"
-                                   Margin="8"
+                            <Image Source="/Views/Resources/UserControlBoxIcon/bin.png"
+                                   Margin="6"
                                    IsHitTestVisible="False" />
                         </Button>
 

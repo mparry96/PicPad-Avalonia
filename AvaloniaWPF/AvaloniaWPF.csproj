@@ -37,6 +37,12 @@
         <AvaloniaResource Include="Views\Resources\EditWIndowIcon\crop.png" />
         <None Remove="Views\Resources\EditWIndowIcon\Arrow.png" />
         <AvaloniaResource Include="Views\Resources\EditWIndowIcon\Arrow.png" />
+        <None Remove="Views\Resources\UserControlBoxIcon\Save.png" />
+        <AvaloniaResource Include="Views\Resources\UserControlBoxIcon\Save.png" />
+        <None Remove="Views\Resources\UserControlBoxIcon\copy.png" />
+        <AvaloniaResource Include="Views\Resources\UserControlBoxIcon\copy.png" />
+        <None Remove="Views\Resources\UserControlBoxIcon\bin.png" />
+        <AvaloniaResource Include="Views\Resources\UserControlBoxIcon\bin.png" />
     </ItemGroup>
 
     <ItemGroup>

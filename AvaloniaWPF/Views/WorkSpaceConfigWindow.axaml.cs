@@ -10,6 +10,7 @@ public partial class WorkSpaceConfigWindow : Window
     public WorkSpaceConfigWindow()
     {
         InitializeComponent();
+        DataContext = new  WorkSpaceConfigWindowViewModel();
         
         DataContextChanged += (_, _) =>
         {

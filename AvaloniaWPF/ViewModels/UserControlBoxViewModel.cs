@@ -2,6 +2,11 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Media.Imaging;
 using AvaloniaWPF.Models;
 using AvaloniaWPF.Views;
@@ -16,66 +21,67 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
     [ObservableProperty] private int height4to3 = 300;
 
-    [ObservableProperty] private bool viewButtonVisible = true;
-
     [ObservableProperty] private bool editButtonVisible = true;
+
+    [ObservableProperty] private bool saveButtonVisible = true;
+
+    [ObservableProperty] private bool copyButtonVisible = true;
+
+    [ObservableProperty] private bool deleteButtonVisible = true;
 
     [ObservableProperty] private Bitmap? selectedImage;
 
     private string? ImagePath { get; set; }
 
-
     private static int count = 0;
 
     [RelayCommand]
-    public void ViewImageCommand()
+    public void EditCommand()
     {
-        Console.WriteLine($"View image {ImagePath} {count}");
-        count++;
-
         if (string.IsNullOrWhiteSpace(ImagePath) || !File.Exists(ImagePath))
             return;
 
-        if (File.Exists("/app/bin/qview"))
-        {
-            // Running inside Flatpak
-            string viewer = "/app/bin/qview";
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = viewer,
-                Arguments = $"\"{ImagePath}\"",
-                UseShellExecute = false
-            });
-        }
-        else // For running on Dev
-        {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "flatpak",
-                Arguments = $"run org.gnome.Loupe \"{ImagePath}\"",
-                UseShellExecute = false
-            });
-        }
+        EditWindow ew = new EditWindow();
+        (ew.DataContext as EditWindowViewModel)?.BitmapToEdit = new Bitmap(ImagePath);
+
+
+        ew.Show();
     }
 
     [RelayCommand]
-    public void EditImageCommand()
+    public void SaveCommand()
     {
-        if (string.IsNullOrWhiteSpace(ImagePath) || !File.Exists(ImagePath))
+    }
+
+    [RelayCommand]
+    public async Task CopyCommand()
+    {
+        if (SelectedImage == null)
             return;
         
-        EditWindow ew = new EditWindow();
+        var desktop = (IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!;
+        desktop.MainWindow?.Cursor = new Cursor(StandardCursorType.Wait);
         
-        ew.Show();
+        await Task.Delay(200);
+        await App.Clipboard!.SetBitmapAsync(SelectedImage);
+        
+        desktop.MainWindow?.Cursor = new Cursor(StandardCursorType.Arrow);
+    }
 
-
+    [RelayCommand]
+    public void DeleteCommand()
+    {
     }
 
     public UserControlBoxViewModel(string imagePath)
     {
         ImagePath = imagePath;
-        ViewButtonVisible = false; // starts as hidden for axaml preview purposes
+
+        // these start as hidden for axaml preview purposes
+        DeleteButtonVisible = false;
         EditButtonVisible = false;
+        SaveButtonVisible = false;
+        CopyButtonVisible = false;
     }
 
     public UserControlBoxViewModel()

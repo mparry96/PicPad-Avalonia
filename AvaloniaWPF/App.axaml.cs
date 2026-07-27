@@ -6,11 +6,14 @@ using System.Linq;
 using Avalonia.Markup.Xaml;
 using AvaloniaWPF.ViewModels;
 using AvaloniaWPF.Views;
+using Avalonia.Input.Platform;
 
 namespace AvaloniaWPF;
 
 public partial class App : Application
 {
+    public static IClipboard? Clipboard { get; private set; }
+    
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -25,6 +28,7 @@ public partial class App : Application
                 DataContext = new MainWindowViewModel(),
             };
             
+            Clipboard = desktop.MainWindow.Clipboard;
         }
 
         base.OnFrameworkInitializationCompleted();
