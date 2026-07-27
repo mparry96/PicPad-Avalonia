@@ -31,8 +31,8 @@
 
             <!--View Button-->
             <Grid Grid.Row="0" Grid.Column="0"
-                  PointerEntered="OverlayGrid_OnPointerEntered"
-                  PointerExited="InputElement_OnPointerExited"
+                  PointerEntered="View_OnPointerEntered"
+                  PointerExited="View_OnPointerExited"
                   Background="Transparent"
                   Opacity="0.5">
                 <Border IsVisible="{Binding ViewButtonVisible}"
@@ -48,6 +48,34 @@
                                 VerticalAlignment="Stretch">
 
                             <Image Source="/Views/Resources/UserControlBoxIcon/Magnify.png"
+                                   Margin="8"
+                                   IsHitTestVisible="False" />
+                        </Button>
+
+                    </Grid>
+                </Border>
+            </Grid>
+            
+            
+            <!--View Button-->
+            <Grid Grid.Row="1" Grid.Column="0"
+                  PointerEntered="Edit_OnPointerEntered"
+                  PointerExited="Edit_OnPointerExited"
+                  Background="Transparent"
+                  Opacity="0.6">
+                <Border IsVisible="{Binding EditButtonVisible}"
+                        BorderBrush="Black"
+                        CornerRadius="0"
+                        BorderThickness="0,2,2,0"
+                        Background="#FFB88C"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch">
+                    <Grid ColumnDefinitions="*" RowDefinitions="*">
+                        <Button Command="{Binding EditImageCommand}"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch">
+
+                            <Image Source="/Views/Resources/UserControlBoxIcon/edit.png"
                                    Margin="8"
                                    IsHitTestVisible="False" />
                         </Button>

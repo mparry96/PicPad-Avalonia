@@ -1,8 +1,10 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using AvaloniaWPF.Models;
+using AvaloniaWPF.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -16,9 +18,11 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
     [ObservableProperty] private bool viewButtonVisible = true;
 
+    [ObservableProperty] private bool editButtonVisible = true;
+
     [ObservableProperty] private Bitmap? selectedImage;
 
-    public string ImagePath { get; set; }
+    private string? ImagePath { get; set; }
 
 
     private static int count = 0;
@@ -32,12 +36,10 @@ public partial class UserControlBoxViewModel : ViewModelBase
         if (string.IsNullOrWhiteSpace(ImagePath) || !File.Exists(ImagePath))
             return;
 
-        string viewer;
-
         if (File.Exists("/app/bin/qview"))
         {
             // Running inside Flatpak
-            viewer = "/app/bin/qview";
+            string viewer = "/app/bin/qview";
             Process.Start(new ProcessStartInfo
             {
                 FileName = viewer,
@@ -45,31 +47,39 @@ public partial class UserControlBoxViewModel : ViewModelBase
                 UseShellExecute = false
             });
         }
-        else
+        else // For running on Dev
         {
             Process.Start(new ProcessStartInfo
             {
                 FileName = "flatpak",
                 Arguments = $"run org.gnome.Loupe \"{ImagePath}\"",
-                
-               // Arguments = $"run com.interversehq.qView \"{ImagePath}\"",
                 UseShellExecute = false
             });
         }
+    }
 
- 
+    [RelayCommand]
+    public void EditImageCommand()
+    {
+        if (string.IsNullOrWhiteSpace(ImagePath) || !File.Exists(ImagePath))
+            return;
         
-        // Process.Start(new ProcessStartInfo
-        // {
-        //     FileName = "xdg-open",
-        //     Arguments = $"\"{ImagePath}\"",
-        //     UseShellExecute = true
-        // });
+        EditWindow ew = new EditWindow();
+        
+        ew.Show();
+
+
     }
 
     public UserControlBoxViewModel(string imagePath)
     {
         ImagePath = imagePath;
         ViewButtonVisible = false; // starts as hidden for axaml preview purposes
+        EditButtonVisible = false;
+    }
+
+    public UserControlBoxViewModel()
+    {
+        // Required to render axaml preview
     }
 }

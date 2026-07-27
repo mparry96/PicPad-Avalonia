@@ -19,6 +19,24 @@
         <AvaloniaResource Include="Views\Resources\MainWindowIcon\WorkSpace.png" />
         <None Remove="Views\Resources\UserControlBoxIcon\Magnify.png" />
         <AvaloniaResource Include="Views\Resources\UserControlBoxIcon\Magnify.png" />
+        <None Remove="Views\Resources\UserControlBoxIcon\edit.png" />
+        <AvaloniaResource Include="Views\Resources\UserControlBoxIcon\edit.png" />
+        <None Remove="Views\Resources\EditWIndowIcon\Tick.png" />
+        <AvaloniaResource Include="Views\Resources\EditWIndowIcon\Tick.png" />
+        <None Remove="Views\Resources\EditWIndowIcon\Undo.png" />
+        <AvaloniaResource Include="Views\Resources\EditWIndowIcon\Undo.png" />
+        <None Remove="Views\Resources\EditWIndowIcon\square.png" />
+        <AvaloniaResource Include="Views\Resources\EditWIndowIcon\square.png" />
+        <None Remove="Views\Resources\EditWIndowIcon\Line.png" />
+        <AvaloniaResource Include="Views\Resources\EditWIndowIcon\Line.png" />
+        <None Remove="Views\Resources\EditWIndowIcon\highlighter.png" />
+        <AvaloniaResource Include="Views\Resources\EditWIndowIcon\highlighter.png" />
+        <None Remove="Views\Resources\EditWIndowIcon\flopy.png" />
+        <AvaloniaResource Include="Views\Resources\EditWIndowIcon\flopy.png" />
+        <None Remove="Views\Resources\EditWIndowIcon\crop.png" />
+        <AvaloniaResource Include="Views\Resources\EditWIndowIcon\crop.png" />
+        <None Remove="Views\Resources\EditWIndowIcon\Arrow.png" />
+        <AvaloniaResource Include="Views\Resources\EditWIndowIcon\Arrow.png" />
     </ItemGroup>
 
     <ItemGroup>

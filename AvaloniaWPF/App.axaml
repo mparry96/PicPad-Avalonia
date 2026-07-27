@@ -12,7 +12,8 @@
     <Application.Styles>
 
         <FluentTheme />
-
+        
+        <!-- Buttons on MainWindow-->
         <Style Selector="Button.newButton">
             <Setter Property="Template">
                 <ControlTemplate>
@@ -35,6 +36,45 @@
         <Style Selector="Button.newButton:pointerover /template/ Border#CustomBorder">
             <Setter Property="Opacity" Value="1" />
         </Style>
+        
+        
+        <!--Radio Buttons on EditWindow -->
+        
+        <Style Selector="RadioButton.NewCustomRadioButton">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="CustomBorder"
+                            Width="44"
+                            Margin="10,0,10,0"
+                            BorderBrush="White"
+                            BorderThickness="0"
+                            CornerRadius="4"
+                            Cursor="Hand"
+                            Background="{TemplateBinding Background}"
+                            Opacity="0.7">
+
+                        <Viewbox Margin="7">
+                            <ContentPresenter Content="{TemplateBinding Content}" />
+                        </Viewbox>
+
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <!-- IsChecked -->
+        <Style Selector="RadioButton.NewCustomRadioButton:checked /template/ Border#CustomBorder">
+            <Setter Property="Background" Value="Aqua"/>
+        </Style>
+
+        <!-- Mouse over -->
+        <Style Selector="RadioButton.NewCustomRadioButton:pointerover /template/ Border#CustomBorder">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+        
+        
+        
+        
 
 
     </Application.Styles>
