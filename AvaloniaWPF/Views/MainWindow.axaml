@@ -44,6 +44,26 @@
                           RowDefinitions="58">
 
                         <StackPanel Grid.Column="0" Orientation="Horizontal">
+                            
+                            <!-- New Snip Button-->
+                            <Button Width="200"
+                                    Classes="newButton"
+                                    Command="{Binding SnipCommand}"
+                                    Background="Aqua">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Foreground="Black"
+                                               FontSize="20"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center">
+                                        Snip
+                                    </TextBlock>
+                                    <Image Source="/Views/Resources/MainWindowIcon/scissors.png"
+                                           Margin="8"
+                                           RenderOptions.BitmapInterpolationMode="HighQuality">
+                                    </Image>
+                                </StackPanel>
+                            </Button>
+                            
                             <!-- Paste From Clipboard Button-->
                             <Button Width="200"
                                     Classes="newButton"

@@ -94,13 +94,45 @@ public partial class MainWindowViewModel : ViewModelBase
         SaveConfigFromGui();
     }
 
+    // [RelayCommand]
+    // public async Task SnipCommand()
+    // { 
+    //     await RunScreenshotAsync();
+    //
+    //     // if (screenshot == null)
+    //     //     return;
+    //     //
+    //     // string debugCreateBitmapToFilePath = "/home/mparry/Active Code/FullScreenshot.png";
+    //     //
+    //     // string path = Path.Combine(debugCreateBitmapToFilePath);
+    //     // await using var stream = File.Create(path);
+    //     // screenshot.Save(stream);
+    //
+    // }
+
+    [RelayCommand]
+    public async Task SnipCommand()
+    {
+        Bitmap? bitmap = await ScreenshotPortal.TakeScreenshotBitmapAsync();
+
+        if (bitmap == null)
+            return;
+
+        string debugCreateBitmapToFilePath = "/home/mparry/Active Code/FullScreenshot.png";
+
+        string path = Path.Combine(debugCreateBitmapToFilePath);
+        await using var stream = File.Create(path);
+        bitmap.Save(stream);
+    }
+
+
     [RelayCommand]
     public async Task PasteCommand()
     {
         var desktop = (IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!;
         desktop.MainWindow?.Cursor = new Cursor(StandardCursorType.Wait);
         await Task.Delay(200);
-        
+
         if (App.Clipboard != null)
         {
             Bitmap? bitmapFromClipboard = await App.Clipboard.TryGetBitmapAsync();
