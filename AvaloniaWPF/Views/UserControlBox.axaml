@@ -73,6 +73,7 @@
                                 VerticalAlignment="Stretch">
                             <Grid ColumnDefinitions="*" RowDefinitions="*">
                                 <Button Command="{Binding EditCommand}"
+                                        CommandParameter="{Binding $parent[Window]}"
                                         HorizontalAlignment="Stretch"
                                         VerticalAlignment="Stretch">
 

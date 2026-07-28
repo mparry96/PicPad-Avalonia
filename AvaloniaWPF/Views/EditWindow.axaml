@@ -10,7 +10,7 @@
         x:DataType="viewModels:EditWindowViewModel"
         WindowStartupLocation="CenterOwner"
         Background="#FF252525"
-        Title="Image Preview and Edit">
+        Title="Image Viewer">
 
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE-->

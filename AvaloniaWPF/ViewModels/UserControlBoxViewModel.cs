@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -44,7 +45,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    public async Task EditCommand()
+    public async Task EditCommand(Window owner)
     {
         string originalFolder = Path.Combine(
             Path.GetDirectoryName(ImagePath)!,
@@ -57,6 +58,15 @@ public partial class UserControlBoxViewModel : ViewModelBase
         File.Copy(ImagePath, destinationPath, overwrite: true);
 
         await EditWithPintaAsync();
+        
+        SelectedImage = new Bitmap(ImagePath); // Reload the edited image
+         
+        await MessageBoxManager
+            .GetMessageBoxStandard(
+                "PicPad",
+                $"Edited Image {Path.GetFileName(ImagePath)} re-loaded")
+            .ShowWindowDialogAsync(owner);
+
     }
 
     [RelayCommand]
@@ -144,8 +154,11 @@ public partial class UserControlBoxViewModel : ViewModelBase
         }
         else
         {
+            // ***Note*** This doesn't work from Rider, IDK why exactly
+            // But run it manually form the debug path instead and it works, so the code is correct
+            // /home/mparry/Active Code/PicPad-Avalonia/AvaloniaWPF/bin/Debug/net10.0/AvaloniaWPF
+            
             psi.FileName = "/usr/bin/flatpak";
-
             psi.ArgumentList.Add("run");
             psi.ArgumentList.Add("com.github.PintaProject.Pinta");
             psi.ArgumentList.Add(ImagePath);
@@ -157,12 +170,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
             return;
 
         await process.WaitForExitAsync();   // Pinta has been closed
- 
-        await MessageBoxManager
-            .GetMessageBoxStandard(
-                "PicPad",
-                "Image refreshed")
-            .ShowAsync();
         
+
     }
 }

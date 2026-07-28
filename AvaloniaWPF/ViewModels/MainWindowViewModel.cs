@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -89,21 +91,77 @@ public partial class MainWindowViewModel : ViewModelBase
         LoadImagesFromPath(newWorkSpacePath); // Load images from the new path
         SaveConfigFromGui();
     }
-    
+
 
     [RelayCommand]
     public async Task SnipCommand()
     {
-        Bitmap? bitmap = await ScreenshotPortal.TakeScreenshotBitmapAsync();
+        const string screenshotsDir = "/home/mparry/Pictures/Screenshots";
 
-        if (bitmap == null)
+        // Existing screenshots before we trigger a new one
+        var existingFiles = Directory.GetFiles(screenshotsDir, "Screenshot*.png")
+            .ToHashSet();
+
+        await PressPrintScreenAsync(); // Quick botch for now, simualte printscreen button
+
+
+        string? directoryPath = this.SelectedWorkSpace?.DirectoryPath;
+        if (directoryPath == null) return;
+
+        string? sourceFile = null;
+        // Wait up to 10 seconds for a brand new screenshot
+        for (int i = 0; i < 100; i++)
+        {
+            sourceFile = Directory.GetFiles(screenshotsDir, "Screenshot*.png")
+                .FirstOrDefault(f => !existingFiles.Contains(f));
+
+            if (sourceFile != null)
+                break;
+
+            await Task.Delay(100);
+        }
+
+        if (sourceFile == null) return;
+        string destFileName = Path.Combine(directoryPath, $"{Guid.NewGuid().ToString()}.png");
+
+        // Move the new screenshot to the workspace folder
+        if (destFileName != null)
+            File.Move(sourceFile, destFileName);
+
+        // Load the new image into the gui
+        ImageBoxUserControlList?.Add(new UserControlBoxViewModel(destFileName)
+        {
+            SelectedImage = new Bitmap(destFileName)
+        });
+
+        return;
+
+        // The propper way to get a full screenshot for wayland, which needs cropping to size ToDo
+        Bitmap? fullScreenBitmap = await ScreenshotPortal.TakeScreenshotBitmapAsync();
+
+        if (fullScreenBitmap == null)
             return;
 
         string debugCreateBitmapToFilePath = "/home/mparry/Active Code/FullScreenshot.png";
 
         string path = Path.Combine(debugCreateBitmapToFilePath);
         await using var stream = File.Create(path);
-        bitmap.Save(stream);
+        fullScreenBitmap.Save(stream);
+    }
+
+    // needs the service running via terminal command "ydotoold &"
+    public static async Task PressPrintScreenAsync()
+
+    {
+        using var process = Process.Start(new ProcessStartInfo
+        {
+            FileName = "ydotool",
+            Arguments = "key SysRq",
+            UseShellExecute = false
+        });
+
+        if (process != null)
+            await process.WaitForExitAsync();
     }
 
 
