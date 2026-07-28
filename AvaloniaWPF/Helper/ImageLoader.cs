@@ -11,29 +11,38 @@ public static class ImageLoader
     {
         var images = new Dictionary<string, ImageInfo>(StringComparer.OrdinalIgnoreCase);
 
-        var supportedExtensions = new HashSet<string>(
-            new[] { ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tiff" },
-            StringComparer.OrdinalIgnoreCase
-        );
+        var supportedExtensions = new HashSet<string>([".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tiff"],
+            StringComparer.OrdinalIgnoreCase);
 
-        foreach (var file in Directory.EnumerateFiles(rootFolder, "*.*", SearchOption.AllDirectories))
+        foreach (var file in Directory.EnumerateFiles(rootFolder, "*.*", SearchOption.TopDirectoryOnly))
         {
             if (!supportedExtensions.Contains(Path.GetExtension(file)))
                 continue;
 
-            var fileName = Path.GetFileName(file);
-            
-            using var stream = File.OpenRead(file);
+            string fileName = Path.GetFileName(file);
 
             images[fileName] = new ImageInfo
             {
-                //Content = File.ReadAllBytes(file),
-                Image = new Bitmap(stream),
-                FolderName = new DirectoryInfo(Path.GetDirectoryName(file)!).Name
+                Image = new Bitmap(file),
+                ImageName = fileName,
+                FilePath = file
             };
         }
 
         return images;
     }
-}
 
+    public static ImageInfo GetSingleImage(string exactImagePath , Bitmap bitmap)
+    {
+        string fileName = Path.GetFileName(exactImagePath);
+        
+        var imgInfo = new ImageInfo
+        {
+            Image = bitmap,
+            ImageName = fileName,
+            FilePath = exactImagePath
+        };
+        
+        return imgInfo;  
+    }
+}

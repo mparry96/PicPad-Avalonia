@@ -9,11 +9,15 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Shapes;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Media.Imaging;
 using AvaloniaWPF.Helper;
 using AvaloniaWPF.Models;
 using AvaloniaWPF.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.VisualBasic.CompilerServices;
 using Path = System.IO.Path;
 
 
@@ -27,9 +31,6 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty] private ObservableCollection<UserControlBoxViewModel>? imageBoxUserControlList;
 
-    [ObservableProperty] private ObservableCollection<BoxSizeCombobox> boxSizeCombobox;
-
-    [ObservableProperty] private BoxSizeCombobox? selectedBoxSize;
 
     [ObservableProperty] private WorkSpaceComboBox? selectedWorkSpace;
 
@@ -40,9 +41,6 @@ public partial class MainWindowViewModel : ViewModelBase
     public MainWindowViewModel()
     {
         LoggingWithSerilog.LoggingWithSerilogStart();
-
-        // populates sizes combobox 400x300 etc
-        BoxSizeCombobox = PopulateBoxSizes.PopulateBoxSizeCombobox();
 
         // Load Config to the MainWindow visuals
         var conf = LoadConfigForGui();
@@ -96,6 +94,38 @@ public partial class MainWindowViewModel : ViewModelBase
         SaveConfigFromGui();
     }
 
+    [RelayCommand]
+    public async Task PasteCommand()
+    {
+        var desktop = (IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!;
+        desktop.MainWindow?.Cursor = new Cursor(StandardCursorType.Wait);
+        await Task.Delay(200);
+        
+        if (App.Clipboard != null)
+        {
+            Bitmap? bitmapFromClipboard = await App.Clipboard.TryGetBitmapAsync();
+            string pastedImageName =
+                $"Pasted Image {DateTime.Now:yyyy-MM-dd HH-mm-ss-ff}.png";
+
+            if (bitmapFromClipboard != null && SelectedWorkSpace != null)
+            {
+                // Writes the bitmap image from clipboard to a physical file
+                string path = Path.Combine(SelectedWorkSpace.DirectoryPath, pastedImageName);
+                await using var stream = File.Create(path);
+                bitmapFromClipboard.Save(stream);
+
+                // Loads the new image to the UserControl List
+                ImageInfo imgInfo = ImageLoader.GetSingleImage(path, bitmapFromClipboard);
+                ImageBoxUserControlList?.Add(new UserControlBoxViewModel(imgInfo.FilePath)
+                {
+                    SelectedImage = imgInfo.Image
+                });
+            }
+        }
+
+        desktop.MainWindow?.Cursor = new Cursor(StandardCursorType.Arrow);
+    }
+
     #endregion
 
 
@@ -133,7 +163,6 @@ public partial class MainWindowViewModel : ViewModelBase
 
         jsonConfig.WorkSpaces = WorkSpaceCombobox;
         jsonConfig.SelectedWorkSpace = SelectedWorkSpace;
-        jsonConfig.BoxSizeId = SelectedBoxSize?.Id ?? 1;
 
         Window? owner = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)
             ?.MainWindow;
@@ -170,16 +199,6 @@ public partial class MainWindowViewModel : ViewModelBase
             }
         }
 
-        foreach (var bs in BoxSizeCombobox)
-        {
-            if (bs.Id == jsonConfig.BoxSizeId)
-            {
-                SelectedBoxSize = bs;
-            }
-        }
-
-        SelectedBoxSize ??= BoxSizeCombobox[0];
-
         WindowWidth = jsonConfig.WindowResolution?.WindowWidth ?? 980;
         WindowHeight = jsonConfig.WindowResolution?.WindowHeight ?? 800;
 
@@ -193,13 +212,10 @@ public partial class MainWindowViewModel : ViewModelBase
 
         foreach (KeyValuePair<string, ImageInfo> img in imagesDict)
         {
-            if (SelectedBoxSize != null)
+            ImageBoxUserControlList.Add(new UserControlBoxViewModel(Path.Combine(path, img.Key))
             {
-                ImageBoxUserControlList.Add(new UserControlBoxViewModel(Path.Combine(path, img.Key))
-                {
-                    SelectedImage = img.Value.Image
-                });
-            }
+                SelectedImage = img.Value.Image
+            });
         }
     }
 

@@ -47,6 +47,7 @@
                             <!-- Paste From Clipboard Button-->
                             <Button Width="200"
                                     Classes="newButton"
+                                    Command="{Binding PasteCommand}"
                                     Background="Aqua">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Foreground="Black"

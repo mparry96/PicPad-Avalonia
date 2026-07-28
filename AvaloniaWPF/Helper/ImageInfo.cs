@@ -4,8 +4,7 @@ namespace AvaloniaWPF.Helper;
 
 public class ImageInfo
 {
-   // public byte[] Content { get; set; }
-    
-    public Bitmap Image { get; set; }
-    public string FolderName { get; set; }
+    public required Bitmap Image { get; set; }
+    public required string ImageName { get; set; } = string.Empty;
+    public required string FilePath { get; set; } = string.Empty;
 }
