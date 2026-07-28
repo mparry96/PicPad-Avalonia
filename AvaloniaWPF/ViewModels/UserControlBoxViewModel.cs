@@ -1,4 +1,5 @@
 using System;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
@@ -17,10 +18,6 @@ namespace AvaloniaWPF.ViewModels;
 
 public partial class UserControlBoxViewModel : ViewModelBase
 {
-    [ObservableProperty] private int width4to3 = 400;
-
-    [ObservableProperty] private int height4to3 = 300;
-
     [ObservableProperty] private bool editButtonVisible = true;
 
     [ObservableProperty] private bool saveButtonVisible = true;
@@ -58,19 +55,42 @@ public partial class UserControlBoxViewModel : ViewModelBase
     {
         if (SelectedImage == null)
             return;
-        
+
         var desktop = (IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!;
         desktop.MainWindow?.Cursor = new Cursor(StandardCursorType.Wait);
-        
+
         await Task.Delay(200);
         await App.Clipboard!.SetBitmapAsync(SelectedImage);
-        
+
         desktop.MainWindow?.Cursor = new Cursor(StandardCursorType.Arrow);
     }
-
+    
     [RelayCommand]
     public void DeleteCommand()
     {
+        var lifetime =
+            Application.Current?.ApplicationLifetime
+                as IClassicDesktopStyleApplicationLifetime;
+
+        ObservableCollection<UserControlBoxViewModel>? userControlBoxViewModels =
+            (lifetime?.MainWindow?.DataContext as MainWindowViewModel)
+            ?.ImageBoxUserControlList;
+
+        if (userControlBoxViewModels == null || string.IsNullOrEmpty(ImagePath))
+            return;
+
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = "gio",
+            ArgumentList =
+            {
+                "trash",
+                ImagePath
+            },
+            UseShellExecute = false
+        });
+
+        userControlBoxViewModels.Remove(this);
     }
 
     public UserControlBoxViewModel(string imagePath)

@@ -24,8 +24,8 @@
 
     <Grid HorizontalAlignment="Stretch">
         <Grid
-            Margin="10" ColumnDefinitions="*" RowDefinitions="auto,*">
-            
+            Margin="10" ColumnDefinitions="*" RowDefinitions="auto,*,Auto">
+
             <!-- Top Bar-->
             <Border
                 BorderBrush="#FF1A1A1A"
@@ -49,10 +49,12 @@
                                     Classes="newButton"
                                     Background="Aqua">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Foreground="Black" 
+                                    <TextBlock Foreground="Black"
                                                FontSize="20"
                                                FontWeight="Bold"
-                                               VerticalAlignment="Center">Paste</TextBlock>
+                                               VerticalAlignment="Center">
+                                        Paste
+                                    </TextBlock>
                                     <Image Source="/Views/Resources/MainWindowIcon/add.png"
                                            Margin="8"
                                            RenderOptions.BitmapInterpolationMode="HighQuality">
@@ -60,41 +62,40 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- Delete All Button-->
-                            <Button Width="200"
-                                    Classes="newButton"
-                                    Background="Aqua">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Foreground="Black" 
-                                               FontSize="20"
-                                               FontWeight="Bold"
-                                               VerticalAlignment="Center">Delete</TextBlock>
-                                    <Image Source="/Views/Resources/MainWindowIcon/Delete.png"
-                                           Margin="8"
-                                           RenderOptions.BitmapInterpolationMode="HighQuality">
-                                    </Image>
-                                </StackPanel>
-                            </Button>
-                            
+                            <!-- ~1~ Delete All Button@1@ -->
+                            <!-- <Button Width="200" -->
+                            <!--         Classes="newButton" -->
+                            <!--         Background="Aqua"> -->
+                            <!--     <StackPanel Orientation="Horizontal"> -->
+                            <!--         <TextBlock Foreground="Black"  -->
+                            <!--                    FontSize="20" -->
+                            <!--                    FontWeight="Bold" -->
+                            <!--                    VerticalAlignment="Center">Delete</TextBlock> -->
+                            <!--         <Image Source="/Views/Resources/MainWindowIcon/Delete.png" -->
+                            <!--                Margin="8" -->
+                            <!--                RenderOptions.BitmapInterpolationMode="HighQuality"> -->
+                            <!--         </Image> -->
+                            <!--     </StackPanel> -->
+                            <!-- </Button> -->
+                            <!-- -->
                         </StackPanel>
-                        
-                      
-                        
+
+
                         <StackPanel Grid.Column="2" Orientation="Horizontal">
                             <!--Workspace Combobox-->
                             <!--User Control Box Size Combobox-->
-                            <ComboBox  VerticalAlignment="Stretch"    
-                                       MinWidth="400"   
-                                       FontSize="20"
-                                       ItemsSource="{Binding WorkSpaceCombobox}"
-                                       SelectedItem="{Binding SelectedWorkSpace}">
+                            <ComboBox VerticalAlignment="Stretch"
+                                      MinWidth="400"
+                                      FontSize="20"
+                                      ItemsSource="{Binding WorkSpaceCombobox}"
+                                      SelectedItem="{Binding SelectedWorkSpace}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding DisplayName}" />
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
-                        
+
                             <!--Configure Workspace Button-->
                             <Button Width="110"
                                     Command="{Binding ConfigureWorkspaceCommand}"
@@ -109,73 +110,103 @@
                                 </Image>
                             </Button>
                         </StackPanel>
-                        
-                        
-             
-                        
-                        <!--User Control Box Size Combobox-->
-                        <ComboBox  Grid.Column="4"    
-                                   VerticalAlignment="Stretch"    
-                                   MinWidth="400"   
-                                   FontSize="20"
-                                   ItemsSource="{Binding BoxSizeCombobox}"
-                                   SelectedItem="{Binding SelectedBoxSize}">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding DisplayName}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                        
+
 
                     </Grid>
-                    
+
                 </Viewbox>
             </Border>
-            
-            
+
+
             <!--Main Grid of Images/UserControls-->
             <!--this red boarder can have a thickness assigned to see area to visually debug-->
-            <Border BorderBrush="#FF1A1A1A" 
+            <Border BorderBrush="#FF1A1A1A"
                     BorderThickness="10"
                     CornerRadius="4"
-                    Margin="10,0,10,10"
+                    Margin="10,0,10,0"
                     Padding="5"
                     Background="#FF1A1A1A"
-                    Grid.Row="1" 
+                    Grid.Row="1"
                     Grid.Column="0">
-                
-                
+
+
                 <!--ImageBoxUserControlList in a wrap-panel , in a scroll viewer-->
                 <ScrollViewer Grid.Row="1" x:Name="MyScrollViewer"
                               VerticalScrollBarVisibility="Visible"
                               AllowAutoHide="False"
                               HorizontalScrollBarVisibility="Disabled">
-                    
-                    
-                    <ItemsControl ItemsSource="{Binding ImageBoxUserControlList}">
+
+
+                    <ItemsControl ItemsSource="{Binding ImageBoxUserControlList}" 
+                                  Margin="10,10,24,20"> <!--Margin bottom is for Small space after scrolling to end -->
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <WrapPanel 
-                                    HorizontalAlignment="Left"
-                                    ItemSpacing="40"
-                                    LineSpacing="40"
-                                    Orientation="Horizontal"/>
+                                <UniformGrid Columns="{Binding ItemsPerRow}"
+                                             VerticalAlignment="Top"
+                                             ColumnSpacing="24"
+                                             RowSpacing="20" />
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
 
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <views:UserControlBox/>
+                                <Border BorderBrush="White" BorderThickness="3">
+                                    <views:UserControlBox />
+                                </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    
-                
+
+
                 </ScrollViewer>
-                
+
             </Border>
-            
+
+
+            <!-- ~1~User Control Box Size Combobox@1@ -->
+            <!-- <ComboBox  Grid.Row="2"    -->
+            <!--            HorizontalAlignment="Right" -->
+            <!--            VerticalAlignment="Stretch"     -->
+            <!--            MinWidth="400"    -->
+            <!--            FontSize="20" -->
+            <!--            ItemsSource="{Binding BoxSizeCombobox}" -->
+            <!--            SelectedItem="{Binding SelectedBoxSize}"> -->
+            <!--     <ComboBox.ItemTemplate> -->
+            <!--         <DataTemplate> -->
+            <!--             <TextBlock Text="{Binding DisplayName}" /> -->
+            <!--         </DataTemplate> -->
+            <!--     </ComboBox.ItemTemplate> -->
+            <!-- </ComboBox> -->
+
+            <!--Rows Per Line Slider-->
+            <StackPanel Grid.Row="2" HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Margin="0,0,100,-8"
+                        Orientation="Horizontal" Spacing="12">
+                <TextBlock FontSize="14"
+                           VerticalAlignment="Center"
+                           Foreground="White">
+                    Images Per Row
+                </TextBlock>
+                
+                <StackPanel Orientation="Vertical">
+                    </StackPanel>
+
+                <Slider Width="80" IsSnapToTickEnabled="True"
+                        TickFrequency="1"
+                        Value="{Binding ItemsPerRow, FallbackValue=3}"
+                        Minimum="1"
+                        Maximum="10">
+                </Slider>
+                
+                <TextBlock Text="{Binding ItemsPerRow}"
+                           Margin="15,0,0,0"
+                           Width="20"
+                           FontSize="14"
+                           FontWeight="Bold"
+                           VerticalAlignment="Center"
+                           Foreground="White" />
+            </StackPanel>
 
 
         </Grid>

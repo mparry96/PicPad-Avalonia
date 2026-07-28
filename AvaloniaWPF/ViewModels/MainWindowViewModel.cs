@@ -35,6 +35,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty] private ObservableCollection<WorkSpaceComboBox>? workSpaceCombobox;
 
+    [ObservableProperty] private int itemsPerRow = 3;
 
     public MainWindowViewModel()
     {
@@ -121,22 +122,6 @@ public partial class MainWindowViewModel : ViewModelBase
         }
     }
 
-    partial void OnSelectedBoxSizeChanged(BoxSizeCombobox? value)
-    {
-        if (value == null) return;
-
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract 
-        if (ImageBoxUserControlList is null) return; // This is needed to check if it's been initialized
-
-        foreach (var uc in ImageBoxUserControlList)
-        {
-            uc.Height4to3 = value.BoxHeight;
-            uc.Width4to3 = value.BoxWidth;
-        }
-
-        SaveConfigFromGui();
-    }
-
     #endregion
 
 
@@ -212,8 +197,6 @@ public partial class MainWindowViewModel : ViewModelBase
             {
                 ImageBoxUserControlList.Add(new UserControlBoxViewModel(Path.Combine(path, img.Key))
                 {
-                    Width4to3 = SelectedBoxSize.BoxWidth,
-                    Height4to3 = SelectedBoxSize.BoxHeight,
                     SelectedImage = img.Value.Image
                 });
             }
