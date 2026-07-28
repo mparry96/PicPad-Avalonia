@@ -10,6 +10,7 @@
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        
         <viewModels:UserControlBoxViewModel />
     </Design.DataContext>
 
@@ -29,7 +30,7 @@
                 <Grid ColumnDefinitions="*,*"
                       RowDefinitions="*,*">
 
-                    <!--Edit/View Button-->
+                    <!--View Button-->
                     <Grid Grid.Row="0" Grid.Column="0"
                           PointerEntered="Edit_OnPointerEntered"
                           PointerExited="Edit_OnPointerExited"
@@ -43,12 +44,12 @@
                                 HorizontalAlignment="Stretch"
                                 VerticalAlignment="Stretch">
                             <Grid ColumnDefinitions="*" RowDefinitions="*">
-                                <Button Command="{Binding EditCommand}"
+                                <Button Command="{Binding ViewCommand}"
                                         HorizontalAlignment="Stretch"
                                         VerticalAlignment="Stretch">
 
-                                    <Image Source="/Views/Resources/UserControlBoxIcon/edit.png"
-                                           Margin="8"
+                                    <Image Source="/Views/Resources/UserControlBoxIcon/Magnify.png"
+                                           Margin="20"
                                            IsHitTestVisible="False" />
                                 </Button>
 
@@ -57,7 +58,7 @@
                     </Grid>
 
 
-                    <!--Save Button-->
+                    <!--Edit with Pinta Button-->
                     <Grid Grid.Row="1" Grid.Column="0"
                           PointerEntered="Save_OnPointerEntered"
                           PointerExited="Save_OnPointerExited"
@@ -71,11 +72,11 @@
                                 HorizontalAlignment="Stretch"
                                 VerticalAlignment="Stretch">
                             <Grid ColumnDefinitions="*" RowDefinitions="*">
-                                <Button Command="{Binding SaveCommand}"
+                                <Button Command="{Binding EditCommand}"
                                         HorizontalAlignment="Stretch"
                                         VerticalAlignment="Stretch">
 
-                                    <Image Source="/Views/Resources/UserControlBoxIcon/Save.png"
+                                    <Image Source="/Views/Resources/UserControlBoxIcon/edit.png"
                                            Margin="9"
                                            IsHitTestVisible="False" />
                                 </Button>

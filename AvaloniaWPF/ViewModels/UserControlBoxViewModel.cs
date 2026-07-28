@@ -1,3 +1,4 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
@@ -10,6 +11,8 @@ using Avalonia.Media.Imaging;
 using AvaloniaWPF.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MsBox.Avalonia;
+
 
 namespace AvaloniaWPF.ViewModels;
 
@@ -25,10 +28,10 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
     [ObservableProperty] private Bitmap? selectedImage;
 
-    private string? ImagePath { get; set; }
+    private string ImagePath { get; set; } = null!;
 
     [RelayCommand]
-    public void EditCommand()
+    public void ViewCommand()
     {
         if (string.IsNullOrWhiteSpace(ImagePath) || !File.Exists(ImagePath))
             return;
@@ -41,8 +44,19 @@ public partial class UserControlBoxViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    public void SaveCommand()
+    public async Task EditCommand()
     {
+        string originalFolder = Path.Combine(
+            Path.GetDirectoryName(ImagePath)!,
+            ".PicPad Original Images");
+
+        Directory.CreateDirectory(originalFolder);
+
+        string destinationPath = Path.Combine(originalFolder, Path.GetFileName(ImagePath));
+
+        File.Copy(ImagePath, destinationPath, overwrite: true);
+
+        await EditWithPintaAsync();
     }
 
     [RelayCommand]
@@ -59,7 +73,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
         desktop.MainWindow?.Cursor = new Cursor(StandardCursorType.Arrow);
     }
-    
+
     [RelayCommand]
     public void DeleteCommand()
     {
@@ -92,7 +106,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
     {
         ImagePath = imagePath;
 
-        // these start as hidden for axaml preview purposes
+        // these start as hidden for preview purposes
         DeleteButtonVisible = false;
         EditButtonVisible = false;
         SaveButtonVisible = false;
@@ -101,6 +115,54 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
     public UserControlBoxViewModel()
     {
-        // Required to render axaml preview
+       // This constructor is just for the preview
+    }
+
+    private async Task EditWithPintaAsync()
+    {
+        if (string.IsNullOrWhiteSpace(ImagePath) || !File.Exists(ImagePath))
+            return;
+
+        var psi = new ProcessStartInfo
+        {
+            UseShellExecute = false
+        };
+
+        bool runningInFlatpak =
+            !string.IsNullOrWhiteSpace(
+                Environment.GetEnvironmentVariable("FLATPAK_ID"));
+
+        if (runningInFlatpak)
+        {
+            psi.FileName = "flatpak-spawn";
+
+            psi.ArgumentList.Add("--host");
+            psi.ArgumentList.Add("flatpak");
+            psi.ArgumentList.Add("run");
+            psi.ArgumentList.Add("com.github.PintaProject.Pinta");
+            psi.ArgumentList.Add(ImagePath);
+        }
+        else
+        {
+            psi.FileName = "/usr/bin/flatpak";
+
+            psi.ArgumentList.Add("run");
+            psi.ArgumentList.Add("com.github.PintaProject.Pinta");
+            psi.ArgumentList.Add(ImagePath);
+        }
+
+        using var process = Process.Start(psi);
+
+        if (process == null)
+            return;
+
+        await process.WaitForExitAsync();   // Pinta has been closed
+ 
+        await MessageBoxManager
+            .GetMessageBoxStandard(
+                "PicPad",
+                "Image refreshed")
+            .ShowAsync();
+        
     }
 }

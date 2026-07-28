@@ -89,22 +89,7 @@ public partial class MainWindowViewModel : ViewModelBase
         LoadImagesFromPath(newWorkSpacePath); // Load images from the new path
         SaveConfigFromGui();
     }
-
-    // [RelayCommand]
-    // public async Task SnipCommand()
-    // { 
-    //     await RunScreenshotAsync();
-    //
-    //     // if (screenshot == null)
-    //     //     return;
-    //     //
-    //     // string debugCreateBitmapToFilePath = "/home/mparry/Active Code/FullScreenshot.png";
-    //     //
-    //     // string path = Path.Combine(debugCreateBitmapToFilePath);
-    //     // await using var stream = File.Create(path);
-    //     // screenshot.Save(stream);
-    //
-    // }
+    
 
     [RelayCommand]
     public async Task SnipCommand()

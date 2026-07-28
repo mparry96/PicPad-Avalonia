@@ -18,9 +18,9 @@
     </Design.DataContext>
 
     <Grid RowDefinitions="Auto,*,Auto"
-          ColumnDefinitions="60,*">
+          ColumnDefinitions="*">
 
-        <Grid Grid.Column="0" Grid.Row="0" ColumnSpan="2">
+        <Grid Grid.Column="0" Grid.Row="0">
             <DockPanel>
 
                 <!-- Top Menu -->
@@ -41,99 +41,94 @@
                     </Menu.Styles>
 
                     <MenuItem Header="_File" Foreground="White" >
-                        <MenuItem Header="_Save" />
-                        <MenuItem Header="Save _To File" />
+                        <MenuItem Header="Save _To File" 
+                                  Command="{Binding SaveToFileCommand}"
+                                  CommandParameter="{Binding $parent[Window]}"/>
                     </MenuItem>
-
-                    <MenuItem Header="_Edit" Foreground="White">
-                        <MenuItem Header="_Undo" />
-                    </MenuItem>
+                    
+                    <!-- <MenuItem Header="_Edit" Foreground="White"> -->
+                    <!--     <MenuItem Header="_Undo" /> -->
+                    <!-- </MenuItem> -->
                 </Menu>
-
-                <!-- Main Content -->
-                <Grid>
-                    <!-- Your application UI -->
-                </Grid>
             </DockPanel>
         </Grid>
-
-        <!--Buttons Bar along the left side-->
-        <Viewbox Grid.Column="0" Grid.Row="1">
-            <Border CornerRadius="2"
-                    BorderThickness="0,0,0,0"
-                    BorderBrush="White"
-                    Background="Transparent">
-
-
-                <Grid HorizontalAlignment="Center"
-               
-                      ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
-
-                    <StackPanel Grid.Column="0" Orientation="Vertical" Spacing="20">
-
-                        <!--Square -->
-                        <RadioButton Classes="NewCustomRadioButton"
-                                     Background="#FF5FE454">
-                            <Viewbox>
-                                <Image Source="Resources/EditWIndowIcon/highlighter.png">
-                                </Image>
-                            </Viewbox>
-                        </RadioButton>
-
-                        
-                        <!--Square -->
-                        <RadioButton Classes="NewCustomRadioButton"
-                                     Background="#FF5FE454">
-                            <Viewbox>
-                                <Image Source="Resources/EditWIndowIcon/square.png">
-                                </Image>
-                            </Viewbox>
-                        </RadioButton>
-
-
-                        <!--Line -->
-                        <RadioButton Classes="NewCustomRadioButton"
-                                     Background="#FF5FE454">
-                            <Viewbox>
-                                <Image Source="Resources/EditWIndowIcon/Line.png">
-                                </Image>
-                            </Viewbox>
-                        </RadioButton>
-
-                        <!--Arrow-->
-                        <RadioButton Classes="NewCustomRadioButton"
-                                     Background="#FF5FE454">
-                            <Viewbox>
-                                <Image Source="Resources/EditWIndowIcon/Arrow.png">
-                                </Image>
-                            </Viewbox>
-                        </RadioButton>
-                        
-                        <!--Crop-->
-                        <RadioButton Classes="NewCustomRadioButton"
-                                     Background="#FF5FE454">
-                            <Viewbox>
-                                <Image Source="Resources/EditWIndowIcon/crop.png">
-                                </Image>
-                            </Viewbox>
-                        </RadioButton>
-
-
-                    </StackPanel>
-
-
-                </Grid>
-
-
-            </Border>
-
-        </Viewbox>
+        
+        <!-- -->
+        <!-- ~1~Buttons Bar along the left side@1@ -->
+        <!-- <Viewbox Grid.Column="0" Grid.Row="1"> -->
+        <!--     <Border CornerRadius="2" -->
+        <!--             BorderThickness="0,0,0,0" -->
+        <!--             BorderBrush="White" -->
+        <!--             Background="Transparent"> -->
+        <!-- -->
+        <!-- -->
+        <!--         <Grid HorizontalAlignment="Center" -->
+        <!--         -->
+        <!--               ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"> -->
+        <!-- -->
+        <!--             <StackPanel Grid.Column="0" Orientation="Vertical" Spacing="20"> -->
+        <!-- -->
+        <!--                 ~1~Square @1@ -->
+        <!--                 <RadioButton Classes="NewCustomRadioButton" -->
+        <!--                              Background="#FF5FE454"> -->
+        <!--                     <Viewbox> -->
+        <!--                         <Image Source="Resources/EditWIndowIcon/highlighter.png"> -->
+        <!--                         </Image> -->
+        <!--                     </Viewbox> -->
+        <!--                 </RadioButton> -->
+        <!-- -->
+        <!--                  -->
+        <!--                 ~1~Square @1@ -->
+        <!--                 <RadioButton Classes="NewCustomRadioButton" -->
+        <!--                              Background="#FF5FE454"> -->
+        <!--                     <Viewbox> -->
+        <!--                         <Image Source="Resources/EditWIndowIcon/square.png"> -->
+        <!--                         </Image> -->
+        <!--                     </Viewbox> -->
+        <!--                 </RadioButton> -->
+        <!-- -->
+        <!-- -->
+        <!--                 ~1~Line @1@ -->
+        <!--                 <RadioButton Classes="NewCustomRadioButton" -->
+        <!--                              Background="#FF5FE454"> -->
+        <!--                     <Viewbox> -->
+        <!--                         <Image Source="Resources/EditWIndowIcon/Line.png"> -->
+        <!--                         </Image> -->
+        <!--                     </Viewbox> -->
+        <!--                 </RadioButton> -->
+        <!-- -->
+        <!--                 ~1~Arrow@1@ -->
+        <!--                 <RadioButton Classes="NewCustomRadioButton" -->
+        <!--                              Background="#FF5FE454"> -->
+        <!--                     <Viewbox> -->
+        <!--                         <Image Source="Resources/EditWIndowIcon/Arrow.png"> -->
+        <!--                         </Image> -->
+        <!--                     </Viewbox> -->
+        <!--                 </RadioButton> -->
+        <!--                  -->
+        <!--                 ~1~Crop@1@ -->
+        <!--                 <RadioButton Classes="NewCustomRadioButton" -->
+        <!--                              Background="#FF5FE454"> -->
+        <!--                     <Viewbox> -->
+        <!--                         <Image Source="Resources/EditWIndowIcon/crop.png"> -->
+        <!--                         </Image> -->
+        <!--                     </Viewbox> -->
+        <!--                 </RadioButton> -->
+        <!-- -->
+        <!-- -->
+        <!--             </StackPanel> -->
+        <!-- -->
+        <!-- -->
+        <!--         </Grid> -->
+        <!-- -->
+        <!-- -->
+        <!--     </Border> -->
+        <!-- -->
+        <!-- </Viewbox> -->
 
 
         <!--Main Image Content -->
-        <Border Grid.Column="1" Grid.Row="1"
-                
-                Margin="20,30,30,30"
+        <Border Grid.Column="0" Grid.Row="1"
                 Background="Black"
                 BorderBrush="Black"
                 
@@ -172,22 +167,21 @@
                     HorizontalAlignment="Right"
                     Spacing="60"
                     Margin="0,0,60,0"
-                    Grid.Column="1"
                     Grid.Row="2">
 
-            <!--Brush Size Slider-->
-            <StackPanel Orientation="Horizontal" Spacing="10">
-                <TextBlock FontSize="14"
-                           VerticalAlignment="Center"
-                           Foreground="White">
-                    Brush Size
-                </TextBlock>
-                <Slider Width="80" IsSnapToTickEnabled="True"
-                        TickFrequency="5"
-                        VerticalAlignment="Center"
-                        Minimum="0">
-                </Slider>
-            </StackPanel>
+            <!-- ~1~Brush Size Slider@1@ -->
+            <!-- <StackPanel Orientation="Horizontal" Spacing="10"> -->
+            <!--     <TextBlock FontSize="14" -->
+            <!--                VerticalAlignment="Center" -->
+            <!--                Foreground="White"> -->
+            <!--         Brush Size -->
+            <!--     </TextBlock> -->
+            <!--     <Slider Width="80" IsSnapToTickEnabled="True" -->
+            <!--             TickFrequency="5" -->
+            <!--             VerticalAlignment="Center" -->
+            <!--             Minimum="0"> -->
+            <!--     </Slider> -->
+            <!-- </StackPanel> -->
 
 
             <!--Zoom Slider-->
