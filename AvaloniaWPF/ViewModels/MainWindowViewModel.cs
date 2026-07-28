@@ -1,14 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Media.Imaging;
@@ -17,7 +14,6 @@ using AvaloniaWPF.Models;
 using AvaloniaWPF.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.VisualBasic.CompilerServices;
 using Path = System.IO.Path;
 
 
@@ -162,16 +158,6 @@ public partial class MainWindowViewModel : ViewModelBase
 
 
     #region OnChange Methods
-
-    partial void OnWindowWidthChanged(double value)
-    {
-        SaveConfigFromGui();
-    }
-
-    partial void OnWindowHeightChanged(double value)
-    {
-        SaveConfigFromGui();
-    }
 
     partial void OnSelectedWorkSpaceChanged(WorkSpaceComboBox? value)
     {

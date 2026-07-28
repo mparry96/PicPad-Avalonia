@@ -1,15 +1,12 @@
-using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Media.Imaging;
-using AvaloniaWPF.Models;
 using AvaloniaWPF.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -29,8 +26,6 @@ public partial class UserControlBoxViewModel : ViewModelBase
     [ObservableProperty] private Bitmap? selectedImage;
 
     private string? ImagePath { get; set; }
-
-    private static int count = 0;
 
     [RelayCommand]
     public void EditCommand()

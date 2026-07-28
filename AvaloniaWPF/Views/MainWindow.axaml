@@ -39,14 +39,14 @@
 
                     <Grid HorizontalAlignment="Stretch"
                           Margin="20"
-                          ColumnSpacing="50"
+                          ColumnSpacing="60"
                           ColumnDefinitions="Auto,Auto,Auto,Auto,Auto"
                           RowDefinitions="58">
 
-                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="30">
                             
                             <!-- New Snip Button-->
-                            <Button Width="200"
+                            <Button Width="160"
                                     Classes="newButton"
                                     Command="{Binding SnipCommand}"
                                     Background="Aqua">
@@ -65,7 +65,7 @@
                             </Button>
                             
                             <!-- Paste From Clipboard Button-->
-                            <Button Width="200"
+                            <Button Width="160"
                                     Classes="newButton"
                                     Command="{Binding PasteCommand}"
                                     Background="Aqua">
