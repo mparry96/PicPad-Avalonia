@@ -14,8 +14,12 @@ public static class ImageLoader
         var supportedExtensions = new HashSet<string>([".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tiff"],
             StringComparer.OrdinalIgnoreCase);
 
+        Directory.CreateDirectory(rootFolder);
+
         foreach (var file in Directory.EnumerateFiles(rootFolder, "*.*", SearchOption.TopDirectoryOnly))
         {
+            if (!File.Exists(file)) continue;
+            
             if (!supportedExtensions.Contains(Path.GetExtension(file)))
                 continue;
 
@@ -32,17 +36,17 @@ public static class ImageLoader
         return images;
     }
 
-    public static ImageInfo GetSingleImage(string exactImagePath , Bitmap bitmap)
+    public static ImageInfo GetSingleImage(string exactImagePath, Bitmap bitmap)
     {
         string fileName = Path.GetFileName(exactImagePath);
-        
+
         var imgInfo = new ImageInfo
         {
             Image = bitmap,
             ImageName = fileName,
             FilePath = exactImagePath
         };
-        
-        return imgInfo;  
+
+        return imgInfo;
     }
 }
