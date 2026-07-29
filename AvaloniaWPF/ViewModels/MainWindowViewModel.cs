@@ -36,7 +36,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty] private int itemsPerRow = 3;
     
-    private readonly NewScreenshotWatcher _screenshotWatcher;
+    private readonly NewScreenshotWatcher _screenshotWatcher; // Having it as a property keeps it alive
 
     public MainWindowViewModel()
     {
@@ -106,17 +106,8 @@ public partial class MainWindowViewModel : ViewModelBase
         await PressPrintScreenAsync(); 
         return;
 
-        // The propper way to get a full screenshot for wayland, which needs cropping to size ToDo
-        Bitmap? fullScreenBitmap = await ScreenshotPortal.TakeScreenshotBitmapAsync();
-
-        if (fullScreenBitmap == null)
-            return;
-
-        string debugCreateBitmapToFilePath = "/home/mparry/Active Code/FullScreenshot.png";
-
-        string path = Path.Combine(debugCreateBitmapToFilePath);
-        await using var stream = File.Create(path);
-        fullScreenBitmap.Save(stream);
+        // ToDo The propper way to get a full screenshot for wayland, which needs cropping to size 
+        await ScreenCapture.FullyScrenShotCapture("/home/mparry/Active Code/FullScreenshot.png");
     }
 
     public void LoadImageToUi(string sourceImagePath)
