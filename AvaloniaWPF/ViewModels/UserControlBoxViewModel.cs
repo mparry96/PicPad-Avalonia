@@ -64,7 +64,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
         await MessageBoxManager
             .GetMessageBoxStandard(
                 "PicPad",
-                $"Edited Image {Path.GetFileName(ImagePath)} re-loaded")
+                $"Re-Loaded Edited Image {Path.GetFileName(ImagePath)}")
             .ShowWindowDialogAsync(owner);
 
     }

@@ -35,11 +35,16 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private ObservableCollection<WorkSpaceComboBox>? workSpaceCombobox;
 
     [ObservableProperty] private int itemsPerRow = 3;
+    
+    private readonly NewScreenshotWatcher _screenshotWatcher;
 
     public MainWindowViewModel()
     {
         LoggingWithSerilog.LoggingWithSerilogStart();
-
+        
+        _screenshotWatcher = new NewScreenshotWatcher(this); // picks up new screenshots
+        _screenshotWatcher.StartWatchingPictures();
+        
         // Load Config to the MainWindow visuals
         var conf = LoadConfigForGui();
 
@@ -96,44 +101,9 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     public async Task SnipCommand()
     {
-        const string screenshotsDir = "/home/mparry/Pictures/Screenshots";
-
-        // Existing screenshots before we trigger a new one
-        var existingFiles = Directory.GetFiles(screenshotsDir, "Screenshot*.png")
-            .ToHashSet();
-
-        await PressPrintScreenAsync(); // Quick botch for now, simualte printscreen button
-
-
-        string? directoryPath = this.SelectedWorkSpace?.DirectoryPath;
-        if (directoryPath == null) return;
-
-        string? sourceFile = null;
-        // Wait up to 10 seconds for a brand new screenshot
-        for (int i = 0; i < 100; i++)
-        {
-            sourceFile = Directory.GetFiles(screenshotsDir, "Screenshot*.png")
-                .FirstOrDefault(f => !existingFiles.Contains(f));
-
-            if (sourceFile != null)
-                break;
-
-            await Task.Delay(100);
-        }
-
-        if (sourceFile == null) return;
-        string destFileName = Path.Combine(directoryPath, $"{Guid.NewGuid().ToString()}.png");
-
-        // Move the new screenshot to the workspace folder
-        if (destFileName != null)
-            File.Move(sourceFile, destFileName);
-
-        // Load the new image into the gui
-        ImageBoxUserControlList?.Add(new UserControlBoxViewModel(destFileName)
-        {
-            SelectedImage = new Bitmap(destFileName)
-        });
-
+        // Quick botch for now, simualte printscreen button
+        // The watcher picks up the new image
+        await PressPrintScreenAsync(); 
         return;
 
         // The propper way to get a full screenshot for wayland, which needs cropping to size ToDo
@@ -149,10 +119,30 @@ public partial class MainWindowViewModel : ViewModelBase
         fullScreenBitmap.Save(stream);
     }
 
-    // needs the service running via terminal command "ydotoold &"
-    public static async Task PressPrintScreenAsync()
-
+    public void LoadImageToUi(string sourceImagePath)
     {
+        // Load the new image into the gui
+        ImageBoxUserControlList?.Add(new UserControlBoxViewModel(sourceImagePath)
+        {
+            SelectedImage = new Bitmap(sourceImagePath)
+        });
+    }
+
+    // needs the service running via terminal command "ydotoold &"
+    private static async Task PressPrintScreenAsync()
+    {
+        // Start ydotoold if not already running
+        if (Process.GetProcessesByName("ydotoold").Length == 0)
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "bash",
+                Arguments = "-c \"ydotoold >/dev/null 2>&1 &\"",
+                UseShellExecute = false,
+                CreateNoWindow = true
+            });
+        await Task.Delay(1000);
+
+
         using var process = Process.Start(new ProcessStartInfo
         {
             FileName = "ydotool",
