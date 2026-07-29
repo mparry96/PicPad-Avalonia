@@ -36,21 +36,26 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty] private int itemsPerRow = 3;
     
-    private readonly NewScreenshotWatcher _screenshotWatcher; // Having it as a property keeps it alive
+    private readonly NewScreenshotWatcher? _screenshotWatcher; // keeps it alive at runtime
 
     public MainWindowViewModel()
     {
         LoggingWithSerilog.LoggingWithSerilogStart();
-        
-        _screenshotWatcher = new NewScreenshotWatcher(this); // picks up new screenshots
-        _screenshotWatcher.StartWatchingPictures();
 
         // Load Config to the MainWindow visuals
         var conf = LoadConfigForGui();
 
-        if (!string.IsNullOrEmpty((conf.SelectedWorkSpace?.DirectoryPath)))
+        if (!string.IsNullOrEmpty(conf.SelectedWorkSpace?.DirectoryPath))
         {
             LoadImagesFromPath(conf.SelectedWorkSpace.DirectoryPath);
+        }
+
+        // IMPORTANT:
+        // Do not run FileSystemWatcher inside Avalonia/Rider designer preview.
+        if (!Design.IsDesignMode)
+        {
+            _screenshotWatcher = new NewScreenshotWatcher(this);
+            _screenshotWatcher.StartWatchingPictures();
         }
     }
 
@@ -91,7 +96,8 @@ public partial class MainWindowViewModel : ViewModelBase
         SaveConfigFromGui();
 
         // todo pass in workspace rather than the whole MainWindowViewModel,this is messy
-        _screenshotWatcher.MainWindowViewModelInstance = this; // to update the workspace selected here 
+        _screenshotWatcher?.MainWindowViewModelInstance = this; // to update the workspace selected here 
+
     }
     
 
@@ -156,6 +162,8 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             SelectedImage = new Bitmap(sourceImagePath)
         });
+        
+        Console.WriteLine($"Count after: {ImageBoxUserControlList?.Count}");
     }
 
     // needs the service running via terminal command "ydotoold &"

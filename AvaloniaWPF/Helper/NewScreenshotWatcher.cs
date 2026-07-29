@@ -9,10 +9,9 @@ namespace AvaloniaWPF.Helper;
 
 public sealed class NewScreenshotWatcher : IDisposable
 {
-    public  MainWindowViewModel MainWindowViewModelInstance;
-    private FileSystemWatcher? _watcher;
-    
+    public MainWindowViewModel MainWindowViewModelInstance;
 
+    private FileSystemWatcher? _watcher;
     private readonly ConcurrentDictionary<string, byte> _processing = new();
 
     private const string ScreenshotsPath = "/home/mparry/Pictures/Screenshots/";
@@ -27,40 +26,52 @@ public sealed class NewScreenshotWatcher : IDisposable
         if (_watcher != null)
             return;
 
+        Directory.CreateDirectory(ScreenshotsPath);
+
         _watcher = new FileSystemWatcher(ScreenshotsPath)
         {
             IncludeSubdirectories = false,
             NotifyFilter = NotifyFilters.FileName |
                            NotifyFilters.CreationTime |
-                           NotifyFilters.Size,
+                           NotifyFilters.Size |
+                           NotifyFilters.LastWrite,
             Filter = "*.*",
             EnableRaisingEvents = false
         };
 
         _watcher.Created += OnFileCreated;
+        _watcher.Renamed += OnFileRenamed;
 
         _watcher.EnableRaisingEvents = true;
     }
 
-    private async void OnFileCreated(object? sender, FileSystemEventArgs e)
+    private void OnFileCreated(object? sender, FileSystemEventArgs e)
     {
-        string ext = Path.GetExtension(e.FullPath).ToLowerInvariant();
+        _ = ProcessScreenshotAsync(e.FullPath);
+    }
+
+    private void OnFileRenamed(object? sender, RenamedEventArgs e)
+    {
+        _ = ProcessScreenshotAsync(e.FullPath);
+    }
+
+    private async Task ProcessScreenshotAsync(string originalPath)
+    {
+        Console.WriteLine($"Moving screenshot: {originalPath}");
+        
+        string ext = Path.GetExtension(originalPath).ToLowerInvariant();
 
         if (ext is not (".png" or ".jpg" or ".jpeg" or ".webp"))
             return;
 
-        // Prevent duplicate processing of the same file.
-        if (!_processing.TryAdd(e.FullPath, 0))
+        if (!_processing.TryAdd(originalPath, 0))
             return;
 
         try
         {
-            bool ready = await WaitUntilFileIsReady(e.FullPath);
+            bool originalReady = await WaitUntilFileIsStable(originalPath);
 
-            if (!ready)
-                return;
-
-            if (!File.Exists(e.FullPath))
+            if (!originalReady || !File.Exists(originalPath))
                 return;
 
             string? workspacePath = await Dispatcher.UIThread.InvokeAsync(() =>
@@ -73,18 +84,30 @@ public sealed class NewScreenshotWatcher : IDisposable
 
             string newFilePath = Path.Combine(
                 workspacePath,
-                $"{Guid.NewGuid()}{ext}");
+                $"Screenshot {DateTime.Now:yyyy-MM-dd HH-mm-ss-fff}{ext}");
 
-            File.Move(e.FullPath, newFilePath);
-
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            while (File.Exists(newFilePath))
             {
-                MainWindowViewModelInstance.LoadImageToUi(newFilePath);
-            });
+                newFilePath = Path.Combine(
+                    workspacePath,
+                    $"Screenshot {DateTime.Now:yyyy-MM-dd HH-mm-ss-fff}-{Guid.NewGuid():N}{ext}");
+            }
+
+            File.Move(originalPath, newFilePath);
+
+            bool movedReady = await WaitUntilFileIsStable(newFilePath);
+
+            if (!movedReady || !File.Exists(newFilePath))
+                return;
+            
+            MainWindowViewModelInstance.LoadImageToUi(newFilePath); 
+           // await Dispatcher.UIThread.InvokeAsync(() => { MainWindowViewModelInstance.LoadImageToUi(newFilePath); });
+
+            Console.WriteLine($"Loaded screenshot into UI: {newFilePath}");
         }
         catch (FileNotFoundException)
         {
-            // Another process already moved/deleted it.
+            // Another process moved/deleted it first.
         }
         catch (Exception ex)
         {
@@ -92,12 +115,15 @@ public sealed class NewScreenshotWatcher : IDisposable
         }
         finally
         {
-            _processing.TryRemove(e.FullPath, out _);
+            _processing.TryRemove(originalPath, out _);
         }
     }
 
-    private static async Task<bool> WaitUntilFileIsReady(string path)
+    private static async Task<bool> WaitUntilFileIsStable(string path)
     {
+        long lastLength = -1;
+        int stableCount = 0;
+
         for (int i = 0; i < 100; i++)
         {
             try
@@ -105,18 +131,31 @@ public sealed class NewScreenshotWatcher : IDisposable
                 if (!File.Exists(path))
                     return false;
 
-                await using FileStream stream = File.Open(
+                FileInfo info = new(path);
+                long currentLength = info.Length;
+
+                await using FileStream stream = new(
                     path,
                     FileMode.Open,
                     FileAccess.Read,
-                    FileShare.None);
+                    FileShare.ReadWrite | FileShare.Delete);
 
-                if (stream.Length > 0)
-                    return true;
+                if (currentLength > 0 && currentLength == lastLength)
+                {
+                    stableCount++;
+
+                    if (stableCount >= 3)
+                        return true;
+                }
+                else
+                {
+                    stableCount = 0;
+                    lastLength = currentLength;
+                }
             }
             catch
             {
-                // Still being written to.
+                stableCount = 0;
             }
 
             await Task.Delay(100);
@@ -132,6 +171,7 @@ public sealed class NewScreenshotWatcher : IDisposable
 
         _watcher.EnableRaisingEvents = false;
         _watcher.Created -= OnFileCreated;
+        _watcher.Renamed -= OnFileRenamed;
         _watcher.Dispose();
         _watcher = null;
     }
