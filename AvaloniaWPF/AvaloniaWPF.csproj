@@ -43,6 +43,8 @@
         <AvaloniaResource Include="Views\Resources\UserControlBoxIcon\copy.png" />
         <None Remove="Views\Resources\UserControlBoxIcon\bin.png" />
         <AvaloniaResource Include="Views\Resources\UserControlBoxIcon\bin.png" />
+        <None Remove="Views\Resources\MainWindowIcon\plus-thick.png" />
+        <AvaloniaResource Include="Views\Resources\MainWindowIcon\plus-thick.png" />
     </ItemGroup>
 
     <ItemGroup>

@@ -44,7 +44,7 @@ public partial class MainWindowViewModel : ViewModelBase
         
         _screenshotWatcher = new NewScreenshotWatcher(this); // picks up new screenshots
         _screenshotWatcher.StartWatchingPictures();
-        
+
         // Load Config to the MainWindow visuals
         var conf = LoadConfigForGui();
 
@@ -55,6 +55,45 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     #region Relay Commands
+
+    [RelayCommand]
+    private async Task AddWorkspace()
+    {
+        var configWorkSpaceWindow = new WorkSpaceConfigWindow
+        {
+            DataContext =
+                new WorkSpaceConfigWindowViewModel("temp","temp"),
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+
+        Window? owner = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)
+            ?.MainWindow;
+        if (owner != null) await configWorkSpaceWindow.ShowDialog(owner);
+        
+        string? newWorkSpaceId = (configWorkSpaceWindow.DataContext as WorkSpaceConfigWindowViewModel)
+            ?.WorkSpaceToConfigure?.WorkSpaceId;
+
+        string? newWorkSpacePath = (configWorkSpaceWindow.DataContext as WorkSpaceConfigWindowViewModel)
+            ?.WorkSpaceToConfigure?.DirectoryPath;
+
+        if (string.IsNullOrEmpty(newWorkSpaceId) || string.IsNullOrEmpty(newWorkSpacePath))
+        {
+            return;
+        }
+        
+        WorkSpaceComboBox newWsSelected = new WorkSpaceComboBox(newWorkSpaceId, newWorkSpacePath);
+        
+        WorkSpaceCombobox?.Add(newWsSelected); // Adds the new workspace to the dropdown combobox
+        
+        SelectedWorkSpace = newWsSelected; // Update currently selected workspace
+        
+        LoadImagesFromPath(newWorkSpacePath); // Load images from the new path
+        SaveConfigFromGui();
+
+        // todo pass in workspace rather than the whole MainWindowViewModel,this is messy
+        _screenshotWatcher.MainWindowViewModelInstance = this; // to update the workspace selected here 
+    }
+    
 
     [RelayCommand]
     private async Task ConfigureWorkspace()

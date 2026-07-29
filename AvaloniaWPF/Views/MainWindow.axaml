@@ -116,6 +116,21 @@
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
+                            
+                            
+                            <!--Add Workspace Button-->
+                            <Button Width="110"
+                                    Command="{Binding AddWorkspaceCommand}"
+                                    BorderThickness="0"
+                                    Classes="newButton"
+                                    Background="Aqua"
+                                    ToolTip.Tip="Configure Workspace">
+
+                                <Image Source="/Views/Resources/MainWindowIcon/plus-thick.png"
+                                       Margin="8"
+                                       RenderOptions.BitmapInterpolationMode="HighQuality">
+                                </Image>
+                            </Button>
 
                             <!--Configure Workspace Button-->
                             <Button Width="110"
