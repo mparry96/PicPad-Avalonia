@@ -100,7 +100,7 @@ public sealed class NewScreenshotWatcher : IDisposable
             if (!movedReady || !File.Exists(newFilePath))
                 return;
             
-            MainWindowViewModelInstance.LoadImageToUi(newFilePath); 
+            await MainWindowViewModelInstance.LoadImageToUi(newFilePath); 
            // await Dispatcher.UIThread.InvokeAsync(() => { MainWindowViewModelInstance.LoadImageToUi(newFilePath); });
 
             Console.WriteLine($"Loaded screenshot into UI: {newFilePath}");

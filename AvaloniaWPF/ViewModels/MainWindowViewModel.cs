@@ -11,11 +11,13 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using AvaloniaWPF.Helper;
 using AvaloniaWPF.Models;
 using AvaloniaWPF.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MsBox.Avalonia;
 using Path = System.IO.Path;
 
 
@@ -35,8 +37,9 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private ObservableCollection<WorkSpaceComboBox>? workSpaceCombobox;
 
     [ObservableProperty] private int itemsPerRow = 3;
-    
+
     private readonly NewScreenshotWatcher? _screenshotWatcher; // keeps it alive at runtime
+
 
     public MainWindowViewModel()
     {
@@ -52,6 +55,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
         // IMPORTANT:
         // Do not run FileSystemWatcher inside Avalonia/Rider designer preview.
+        // FYI the watcher is clever, so it won't copy pre-existing screenshots from the screenshots folder
+        // It only moves new ones that are created whilest the application is open
         if (!Design.IsDesignMode)
         {
             _screenshotWatcher = new NewScreenshotWatcher(this);
@@ -67,39 +72,24 @@ public partial class MainWindowViewModel : ViewModelBase
         var configWorkSpaceWindow = new WorkSpaceConfigWindow
         {
             DataContext =
-                new WorkSpaceConfigWindowViewModel("temp","temp"),
+                new WorkSpaceConfigWindowViewModel("Name Of WorkSpace", "Directory Containing Images"),
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
 
         Window? owner = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)
             ?.MainWindow;
-        if (owner != null) await configWorkSpaceWindow.ShowDialog(owner);
-        
-        string? newWorkSpaceId = (configWorkSpaceWindow.DataContext as WorkSpaceConfigWindowViewModel)
-            ?.WorkSpaceToConfigure?.WorkSpaceId;
+        if (owner != null)
+            await configWorkSpaceWindow.ShowDialog(owner);
 
-        string? newWorkSpacePath = (configWorkSpaceWindow.DataContext as WorkSpaceConfigWindowViewModel)
-            ?.WorkSpaceToConfigure?.DirectoryPath;
 
-        if (string.IsNullOrEmpty(newWorkSpaceId) || string.IsNullOrEmpty(newWorkSpacePath))
-        {
-            return;
-        }
-        
-        WorkSpaceComboBox newWsSelected = new WorkSpaceComboBox(newWorkSpaceId, newWorkSpacePath);
-        
-        WorkSpaceCombobox?.Add(newWsSelected); // Adds the new workspace to the dropdown combobox
-        
-        SelectedWorkSpace = newWsSelected; // Update currently selected workspace
-        
-        LoadImagesFromPath(newWorkSpacePath); // Load images from the new path
+        if (SelectedWorkSpace != null)
+            LoadImagesFromPath(SelectedWorkSpace.DirectoryPath); // Load images from the new path
         SaveConfigFromGui();
 
         // todo pass in workspace rather than the whole MainWindowViewModel,this is messy
         _screenshotWatcher?.MainWindowViewModelInstance = this; // to update the workspace selected here 
-
     }
-    
+
 
     [RelayCommand]
     private async Task ConfigureWorkspace()
@@ -118,27 +108,16 @@ public partial class MainWindowViewModel : ViewModelBase
         if (owner != null) await configWorkSpaceWindow.ShowDialog(owner);
 
 
-        string? newWorkSpaceId = (configWorkSpaceWindow.DataContext as WorkSpaceConfigWindowViewModel)
-            ?.WorkSpaceToConfigure?.WorkSpaceId;
-
-        string? newWorkSpacePath = (configWorkSpaceWindow.DataContext as WorkSpaceConfigWindowViewModel)
-            ?.WorkSpaceToConfigure?.DirectoryPath;
-
-        if (string.IsNullOrEmpty(newWorkSpaceId) || string.IsNullOrEmpty(newWorkSpacePath))
+        // The workspace being deleted also sets the Selected WorkSpace as null
+        if (SelectedWorkSpace == null)
         {
-            return;
+            ImageBoxUserControlList = [];
         }
-
-        // Updates the WorkSpace combobox to reflect changes made via the Workspace Config Edit Window
-        WorkSpaceComboBox newWsSelected = new WorkSpaceComboBox(newWorkSpaceId, newWorkSpacePath);
-        if (SelectedWorkSpace != null && WorkSpaceCombobox != null)
+        else
         {
-            int index = WorkSpaceCombobox.IndexOf(SelectedWorkSpace);
-            WorkSpaceCombobox[index] = newWsSelected;
+            LoadImagesFromPath(SelectedWorkSpace.DirectoryPath); // Load images from the new path
         }
-
-        SelectedWorkSpace = newWsSelected; // Update currently selected workspace
-        LoadImagesFromPath(newWorkSpacePath); // Load images from the new path
+  
         SaveConfigFromGui();
     }
 
@@ -148,22 +127,30 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         // Quick botch for now, simualte printscreen button
         // The watcher picks up the new image
-        await PressPrintScreenAsync(); 
+        await PressPrintScreenAsync();
         return;
 
-        // ToDo The propper way to get a full screenshot for wayland, which needs cropping to size 
-        await ScreenCapture.FullyScrenShotCapture("/home/mparry/Active Code/FullScreenshot.png");
+        // FYI, this would be the propper way to get a full screenshot for wayland, which then needs cropping to size 
+        // await ScreenCapture.FullyScrenShotCapture("/home/mparry/Active Code/FullScreenshot.png");
     }
 
-    public void LoadImageToUi(string sourceImagePath)
+    public async Task LoadImageToUi(string sourceImagePath)
     {
-        // Load the new image into the gui
-        ImageBoxUserControlList?.Add(new UserControlBoxViewModel(sourceImagePath)
+        await Dispatcher.UIThread.InvokeAsync(() =>
         {
-            SelectedImage = new Bitmap(sourceImagePath)
+            // Load the new image into the gui, newest at the top left
+            ImageBoxUserControlList?.Insert(0, new UserControlBoxViewModel(sourceImagePath)
+            {
+                SelectedImage = new Bitmap(sourceImagePath),
+                ImageCreatedAt = File.GetCreationTime(sourceImagePath)
+            });
+
+            MainWindow? mainWindow =
+                (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)
+                ?.MainWindow as MainWindow;
+
+            // mainWindow?.MyScrollViewer.ScrollToEnd();
         });
-        
-        Console.WriteLine($"Count after: {ImageBoxUserControlList?.Count}");
     }
 
     // needs the service running via terminal command "ydotoold &"
@@ -217,7 +204,8 @@ public partial class MainWindowViewModel : ViewModelBase
                 ImageInfo imgInfo = ImageLoader.GetSingleImage(path, bitmapFromClipboard);
                 ImageBoxUserControlList?.Add(new UserControlBoxViewModel(imgInfo.FilePath)
                 {
-                    SelectedImage = imgInfo.Image
+                    SelectedImage = imgInfo.Image,
+                    ImageCreatedAt = DateTime.Now
                 });
             }
         }
@@ -299,11 +287,13 @@ public partial class MainWindowViewModel : ViewModelBase
         Dictionary<string, ImageInfo> imagesDict = ImageLoader.GetImages(path);
         ImageBoxUserControlList = [];
 
-        foreach (KeyValuePair<string, ImageInfo> img in imagesDict)
+        foreach (KeyValuePair<string, ImageInfo> img in imagesDict
+                     .OrderByDescending(x => File.GetLastWriteTime(Path.Combine(path, x.Key))))
         {
             ImageBoxUserControlList.Add(new UserControlBoxViewModel(Path.Combine(path, img.Key))
             {
-                SelectedImage = img.Value.Image
+                SelectedImage = img.Value.Image,
+                ImageCreatedAt = File.GetLastWriteTime(Path.Combine(path, img.Key))
             });
         }
     }

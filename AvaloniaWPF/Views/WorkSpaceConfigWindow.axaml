@@ -4,12 +4,12 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewModels="clr-namespace:AvaloniaWPF.ViewModels"
         mc:Ignorable="d" 
-        d:DesignWidth="600" 
-        d:DesignHeight="300"
+        d:DesignWidth="500" 
+        d:DesignHeight="240"
         x:DataType="viewModels:WorkSpaceConfigWindowViewModel"
         x:Class="AvaloniaWPF.Views.WorkSpaceConfigWindow"
-        Width="600"
-        Height="300"
+        Width="500"
+        Height="240"
         Background="#FF373737"
         Title="WorkSpace Configuration">
     
@@ -23,8 +23,9 @@
     <Grid ColumnDefinitions="Auto,*"
           Margin="30"
           ColumnSpacing="40"
-          RowSpacing="20"
-          RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+          RowSpacing="30"
+          RowDefinitions="Auto,Auto,Auto"
+          
           HorizontalAlignment="Center">
 
         <Label Grid.Column="0" Grid.Row="0" 
@@ -55,6 +56,7 @@
             
             <Button MinWidth="120" Background="Maroon"
                     FontWeight="Bold"
+                    Command="{Binding DeleteConfig}"
                     HorizontalContentAlignment="Center">
                 Delete
             </Button>

@@ -30,6 +30,8 @@ public partial class UserControlBoxViewModel : ViewModelBase
     [ObservableProperty] private Bitmap? selectedImage;
 
     private string ImagePath { get; set; } = null!;
+    
+    public DateTime ImageCreatedAt { get; set; }
 
     [RelayCommand]
     public void ViewCommand()
