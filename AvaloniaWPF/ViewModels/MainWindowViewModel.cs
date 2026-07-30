@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -17,7 +16,6 @@ using AvaloniaWPF.Models;
 using AvaloniaWPF.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using MsBox.Avalonia;
 using Path = System.IO.Path;
 
 
@@ -145,10 +143,9 @@ public partial class MainWindowViewModel : ViewModelBase
                 ImageLastModified = File.GetCreationTime(sourceImagePath)
             });
 
-            MainWindow? mainWindow =
-                (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)
-                ?.MainWindow as MainWindow;
-
+            // MainWindow? mainWindow =
+            //     (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)
+            //     ?.MainWindow as MainWindow;
             // mainWindow?.MyScrollViewer.ScrollToEnd();
         });
     }

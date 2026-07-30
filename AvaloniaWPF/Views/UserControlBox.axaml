@@ -10,143 +10,158 @@
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        
+
         <viewModels:UserControlBoxViewModel />
     </Design.DataContext>
 
     <Viewbox Stretch="Uniform">
-            <!--This 400x300 is just to force 4:3 aspect ratio boxes -->
-            <Grid Width="400" 
-                  Height="300"
-                  ColumnDefinitions="*"
-                  RowDefinitions="*">
+        <!--This 400x300 is just to force 4:3 aspect ratio boxes -->
+        <Grid Width="400"
+              Height="300"
+              ColumnDefinitions="*"
+              RowDefinitions="Auto,*">
+            <ComboBox Grid.Row="0"
+                     BorderThickness="0"
+                     SelectedItem="{Binding SelectedEditVersion}"
+                     ItemsSource="{Binding EditVersionsCombobox}"
+                     Background="Transparent"
+                     HorizontalAlignment="Right"
+                     Margin="0,0,30,0">
+            </ComboBox>
 
-                <Image Source="{Binding SelectedImage}"
-                       Stretch="Uniform"
-                       RenderOptions.BitmapInterpolationMode="HighQuality">
-                </Image>
-                
-                <!--In the same location as the image, here are all the buttons layered on top-->
-                <Grid ColumnDefinitions="*,*"
-                      RowDefinitions="*,*">
+            <Border Grid.Row="1" BorderBrush="White" BorderThickness="3">
+                <Grid>
+                    <Image Source="{Binding SelectedImage}"
+                           Stretch="Uniform"
+                           RenderOptions.BitmapInterpolationMode="HighQuality">
+                    </Image>
 
-                    <!--View Button-->
-                    <Grid Grid.Row="0" Grid.Column="0"
-                          PointerEntered="Edit_OnPointerEntered"
-                          PointerExited="Edit_OnPointerExited"
-                          Background="Transparent"
-                          Opacity="0.7">
-                        <Border IsVisible="{Binding EditButtonVisible}"
-                                BorderBrush="Black"
-                                CornerRadius="0"
-                                BorderThickness="0,0,2,2"
-                                Background="#66C2FF"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Stretch">
-                            <Grid ColumnDefinitions="*" RowDefinitions="*">
-                                <Button Command="{Binding ViewCommand}"
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Stretch">
 
-                                    <Image Source="/Views/Resources/UserControlBoxIcon/Magnify.png"
-                                           Margin="20"
-                                           IsHitTestVisible="False" />
-                                </Button>
+                    <!--In the same location as the image, here are all the buttons layered on top-->
+                    <Grid ColumnDefinitions="*,*"
+                          RowDefinitions="*,*">
 
-                            </Grid>
-                        </Border>
+                        <!--View Button-->
+                        <Grid Grid.Row="0" Grid.Column="0"
+                              PointerEntered="Edit_OnPointerEntered"
+                              PointerExited="Edit_OnPointerExited"
+                              Background="Transparent"
+                              Opacity="0.7">
+                            <Border IsVisible="{Binding EditButtonVisible}"
+                                    BorderBrush="Black"
+                                    CornerRadius="0"
+                                    BorderThickness="0,0,2,2"
+                                    Background="#66C2FF"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch">
+                                <Grid ColumnDefinitions="*" RowDefinitions="*">
+                                    <Button Command="{Binding ViewCommand}"
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch">
+
+                                        <Image Source="/Views/Resources/UserControlBoxIcon/Magnify.png"
+                                               Margin="20"
+                                               IsHitTestVisible="False" />
+                                    </Button>
+
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+
+                        <!--Edit with Pinta Button-->
+                        <Grid Grid.Row="1" Grid.Column="0"
+                              PointerEntered="Save_OnPointerEntered"
+                              PointerExited="Save_OnPointerExited"
+                              Background="Transparent"
+                              Opacity="0.7">
+                            <Border IsVisible="{Binding SaveButtonVisible}"
+                                    BorderBrush="Black"
+                                    CornerRadius="0"
+                                    BorderThickness="0,2,2,0"
+                                    Background="#8FCB9B"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch">
+                                <Grid ColumnDefinitions="*" RowDefinitions="*">
+                                    <Button Command="{Binding EditCommand}"
+                                            CommandParameter="{Binding $parent[Window]}"
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch">
+
+                                        <Image Source="/Views/Resources/UserControlBoxIcon/edit.png"
+                                               Margin="9"
+                                               IsHitTestVisible="False" />
+                                    </Button>
+
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+
+                        <!--Copy Clipboard Button-->
+                        <Grid Grid.Row="0" Grid.Column="1"
+                              PointerEntered="Copy_OnPointerEntered"
+                              PointerExited="Copy_OnPointerExited"
+                              Background="Transparent"
+                              Opacity="0.7">
+                            <Border IsVisible="{Binding CopyButtonVisible}"
+                                    BorderBrush="Black"
+                                    CornerRadius="0"
+                                    BorderThickness="2,0,0,2"
+                                    Background="#F6E27F"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch">
+                                <Grid ColumnDefinitions="*" RowDefinitions="*">
+                                    <Button Command="{Binding CopyCommand}"
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch">
+
+                                        <Image Source="/Views/Resources/UserControlBoxIcon/copy.png"
+                                               Margin="13"
+                                               IsHitTestVisible="False" />
+                                    </Button>
+
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+
+                        <!--Copy Clipboard Button-->
+                        <Grid Grid.Row="1" Grid.Column="1"
+                              PointerEntered="Delete_OnPointerEntered"
+                              PointerExited="Delete_OnPointerExited"
+                              Background="Transparent"
+                              Opacity="0.7">
+                            <Border IsVisible="{Binding DeleteButtonVisible}"
+                                    BorderBrush="Black"
+                                    CornerRadius="0"
+                                    BorderThickness="2,2,0,0"
+                                    Background="#FFB88C"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch">
+                                <Grid ColumnDefinitions="*" RowDefinitions="*">
+                                    <Button Command="{Binding DeleteCommand}"
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch">
+
+                                        <Image Source="/Views/Resources/UserControlBoxIcon/bin.png"
+                                               Margin="6"
+                                               IsHitTestVisible="False" />
+                                    </Button>
+
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+
                     </Grid>
-
-
-                    <!--Edit with Pinta Button-->
-                    <Grid Grid.Row="1" Grid.Column="0"
-                          PointerEntered="Save_OnPointerEntered"
-                          PointerExited="Save_OnPointerExited"
-                          Background="Transparent"
-                          Opacity="0.7">
-                        <Border IsVisible="{Binding SaveButtonVisible}"
-                                BorderBrush="Black"
-                                CornerRadius="0"
-                                BorderThickness="0,2,2,0"
-                                Background="#8FCB9B"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Stretch">
-                            <Grid ColumnDefinitions="*" RowDefinitions="*">
-                                <Button Command="{Binding EditCommand}"
-                                        CommandParameter="{Binding $parent[Window]}"
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Stretch">
-
-                                    <Image Source="/Views/Resources/UserControlBoxIcon/edit.png"
-                                           Margin="9"
-                                           IsHitTestVisible="False" />
-                                </Button>
-
-                            </Grid>
-                        </Border>
-                    </Grid>
-
-
-                    <!--Copy Clipboard Button-->
-                    <Grid Grid.Row="0" Grid.Column="1"
-                          PointerEntered="Copy_OnPointerEntered"
-                          PointerExited="Copy_OnPointerExited"
-                          Background="Transparent"
-                          Opacity="0.7">
-                        <Border IsVisible="{Binding CopyButtonVisible}"
-                                BorderBrush="Black"
-                                CornerRadius="0"
-                                BorderThickness="2,0,0,2"
-                                Background="#F6E27F"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Stretch">
-                            <Grid ColumnDefinitions="*" RowDefinitions="*">
-                                <Button Command="{Binding CopyCommand}"
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Stretch">
-
-                                    <Image Source="/Views/Resources/UserControlBoxIcon/copy.png"
-                                           Margin="13"
-                                           IsHitTestVisible="False" />
-                                </Button>
-
-                            </Grid>
-                        </Border>
-                    </Grid>
-
-
-                    <!--Copy Clipboard Button-->
-                    <Grid Grid.Row="1" Grid.Column="1"
-                          PointerEntered="Delete_OnPointerEntered"
-                          PointerExited="Delete_OnPointerExited"
-                          Background="Transparent"
-                          Opacity="0.7">
-                        <Border IsVisible="{Binding DeleteButtonVisible}"
-                                BorderBrush="Black"
-                                CornerRadius="0"
-                                BorderThickness="2,2,0,0"
-                                Background="#FFB88C"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Stretch">
-                            <Grid ColumnDefinitions="*" RowDefinitions="*">
-                                <Button Command="{Binding DeleteCommand}"
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Stretch">
-
-                                    <Image Source="/Views/Resources/UserControlBoxIcon/bin.png"
-                                           Margin="6"
-                                           IsHitTestVisible="False" />
-                                </Button>
-
-                            </Grid>
-                        </Border>
-                    </Grid>
-
-
                 </Grid>
 
-            </Grid>
-            
+            </Border>
+
+
+        </Grid>
+
     </Viewbox>
 
 

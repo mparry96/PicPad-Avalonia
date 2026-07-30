@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
@@ -9,6 +10,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Media.Imaging;
+using AvaloniaWPF.Helper;
 using AvaloniaWPF.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -29,9 +31,44 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
     [ObservableProperty] private Bitmap? selectedImage;
 
-    private string ImagePath { get; set; } = null!;
-    
+    private string ImagePath { get; set; } = null!; // May point to an edited image 
+
+    [ObservableProperty] private ImageInfo? imageInfo; // Image Info always links to the orginal
+
     public DateTime ImageLastModified { get; set; }
+
+    [ObservableProperty] private string? selectedEditVersion;
+
+    [ObservableProperty] private ObservableCollection<string>? editVersionsCombobox =
+    [
+        "Original"
+    ];
+
+
+    partial void OnSelectedEditVersionChanged(string? value)
+    {
+        Console.WriteLine(value);
+
+        if (ImageInfo != null && value != null)
+        {
+            if (value.Contains("Edit"))
+            {
+                string pathToImageToLoad = Path.Combine(ImageInfo.ContainingFolderPath,
+                    ImageInfo.PicPadEditedImagesFolderName,
+                    $"{ImageInfo.ImageName}_{value}{ImageInfo.Extension}");
+
+                ImagePath = pathToImageToLoad;
+                SelectedImage = new Bitmap(pathToImageToLoad);
+            }
+
+            if (value.Contains("Original"))
+            {
+                ImagePath = ImageInfo.FilePath;
+                SelectedImage = new Bitmap(ImageInfo.FilePath);
+            }
+        }
+    }
+
 
     [RelayCommand]
     public void ViewCommand()
@@ -47,6 +84,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
     }
 
     private const string EditFolderName = ".PicPad Edited Images";
+
     [RelayCommand]
     public async Task EditCommand(Window owner)
     {
@@ -61,7 +99,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
         if (!string.IsNullOrEmpty(currentDir))
         {
             string? currentFolder = Path.GetFileName(Path.GetDirectoryName(ImagePath));
-           
+
             if (currentFolder == EditFolderName)
             {
                 editedImagesFolder = currentDir;
@@ -71,42 +109,43 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
         string destinationPath = ImagePath;
 
-        if (!preventCopy) 
+        if (!preventCopy)
         {
             Directory.CreateDirectory(editedImagesFolder);
 
             int versionCount = 1;
-            string editName = $"{Path.GetFileNameWithoutExtension(ImagePath)}_Edit{versionCount}{Path.GetExtension(ImagePath)}";
-             destinationPath = Path.Combine(editedImagesFolder, editName);
-        
+            string editName =
+                $"{Path.GetFileNameWithoutExtension(ImagePath)}_Edit{versionCount}{Path.GetExtension(ImagePath)}";
+            destinationPath = Path.Combine(editedImagesFolder, editName);
+
             // Increment the filename version if one already exists
             while (File.Exists(destinationPath))
             {
-                versionCount++;  
-                editName = $"{Path.GetFileNameWithoutExtension(ImagePath)}_Edit{versionCount}{Path.GetExtension(ImagePath)}";
+                versionCount++;
+                editName =
+                    $"{Path.GetFileNameWithoutExtension(ImagePath)}_Edit{versionCount}{Path.GetExtension(ImagePath)}";
                 destinationPath = Path.Combine(editedImagesFolder, editName);
             }
-        
+
             File.Copy(ImagePath, destinationPath, overwrite: false);
         }
 
 
-        await EditWithPintaAsync(destinationPath , true);  // Runs the Pinta Flatpak
-        
+        await EditWithPintaAsync(destinationPath, true); // Runs the Pinta Flatpak
+
         SelectedImage = new Bitmap(destinationPath); // Reload the edited image
-        
+
         ImagePath = destinationPath;
-        
+
         // Decided to keep the last modified date using the original
         // , to avoid re-shuffling the tile order after edits
-       // ImageLastModified = DateTime.Now; 
-         
+        // ImageLastModified = DateTime.Now; 
+
         await MessageBoxManager
             .GetMessageBoxStandard(
                 "PicPad",
                 $"Re-Loaded Edited Image {Path.GetFileName(destinationPath)}")
             .ShowWindowDialogAsync(owner);
-
     }
 
     [RelayCommand]
@@ -155,6 +194,39 @@ public partial class UserControlBoxViewModel : ViewModelBase
     public UserControlBoxViewModel(string imagePath)
     {
         ImagePath = imagePath;
+        ImageInfo = new ImageInfo()
+        {
+            FilePath = imagePath,
+            Image = new Bitmap(imagePath)
+        };
+
+        SelectedEditVersion = "Original";
+
+
+        var supportedExtensions = new HashSet<string>([".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tiff"],
+            StringComparer.OrdinalIgnoreCase);
+
+        if (Directory.Exists(ImageInfo.EditedImagesLocation))
+        {
+            foreach (var file in Directory.EnumerateFiles(ImageInfo.EditedImagesLocation, "*.*",
+                         SearchOption.TopDirectoryOnly))
+            {
+                if (!File.Exists(file)) continue;
+
+                if (!supportedExtensions.Contains(Path.GetExtension(file)))
+                    continue;
+
+                string[] arrayOfFilename = Path.GetFileNameWithoutExtension(file).Split('_');
+
+                string lastPart = arrayOfFilename[^1];
+
+                if (!string.IsNullOrEmpty(lastPart))
+                {
+                    editVersionsCombobox?.Add(lastPart);
+                }
+            }
+        }
+
 
         // these start as hidden for preview purposes
         DeleteButtonVisible = false;
@@ -165,10 +237,15 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
     public UserControlBoxViewModel()
     {
-       // This constructor is just for the preview
+        // This 2nd constructor is just for the preview
+        // these start as hidden for preview purposes
+        DeleteButtonVisible = false;
+        EditButtonVisible = false;
+        SaveButtonVisible = false;
+        CopyButtonVisible = false;
     }
 
-    private async Task EditWithPintaAsync(string pathToEditableImage , bool forceClose = false)
+    private async Task EditWithPintaAsync(string pathToEditableImage, bool forceClose = false)
     {
         if (string.IsNullOrWhiteSpace(pathToEditableImage) || !File.Exists(pathToEditableImage))
             return;
@@ -197,7 +274,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
             // ***Note*** This doesn't work from Rider, IDK why exactly
             // But run it manually form the debug path instead and it works, so the code is correct
             // /home/mparry/Active Code/PicPad-Avalonia/AvaloniaWPF/bin/Debug/net10.0/AvaloniaWPF
-            
+
             psi.FileName = "/usr/bin/flatpak";
             psi.ArgumentList.Add("run");
             psi.ArgumentList.Add("com.github.PintaProject.Pinta");
@@ -209,8 +286,6 @@ public partial class UserControlBoxViewModel : ViewModelBase
         if (process == null || forceClose) // forceClose used to debug, since pinta won't run in debug properly
             return;
 
-        await process.WaitForExitAsync();   // Pinta has been closed
-        
-
+        await process.WaitForExitAsync(); // Pinta has been closed
     }
 }

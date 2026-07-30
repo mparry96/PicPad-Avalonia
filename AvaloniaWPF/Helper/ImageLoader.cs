@@ -28,7 +28,6 @@ public static class ImageLoader
             images[fileName] = new ImageInfo
             {
                 Image = new Bitmap(file),
-                ImageName = fileName,
                 FilePath = file
             };
         }
@@ -39,11 +38,13 @@ public static class ImageLoader
     public static ImageInfo GetSingleImage(string exactImagePath, Bitmap bitmap)
     {
         string fileName = Path.GetFileName(exactImagePath);
+        
+        string directoryPath = Path.GetDirectoryName(fileName)!;
+        string folderName = Path.GetFileName(directoryPath);
 
         var imgInfo = new ImageInfo
         {
             Image = bitmap,
-            ImageName = fileName,
             FilePath = exactImagePath
         };
 
