@@ -34,7 +34,7 @@
         </Label>
 
         <TextBox Grid.Column="1" Grid.Row="0" 
-                 Text="{Binding WorkSpaceToConfigure.WorkSpaceId , FallbackValue='' }"
+                 Text="{Binding WorkSpaceIdObservable , FallbackValue='' }"
                  MinWidth="300" 
                  PlaceholderText="*WorkSpace Name*">
         </TextBox>
@@ -48,7 +48,7 @@
               ColumnSpacing="10">
 
             <TextBox Grid.Column="0"
-                     Text="{Binding WorkSpaceToConfigure.DirectoryPath, FallbackValue=''}"
+                     Text="{Binding DirectoryPathObservable, FallbackValue=''}"
                      MinWidth="250"
                      PlaceholderText="*File Path To Images/Notes*" />
 

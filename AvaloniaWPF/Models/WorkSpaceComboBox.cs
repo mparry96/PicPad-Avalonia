@@ -1,23 +1,15 @@
 using System.IO;
+using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AvaloniaWPF.Models;
 
-public partial class WorkSpaceComboBox : ObservableObject
+public class WorkSpaceComboBox 
 {
-    [ObservableProperty]
-    private string workSpaceId;
+    public string WorkSpaceId { get; set; } = string.Empty;
 
-    [ObservableProperty]
-    private string directoryPath;
+    public string DirectoryPath { get; set; } = string.Empty;
   
+    [JsonIgnore]
     public string DisplayName => $"WorkSpace: {WorkSpaceId}";
-    
-    public WorkSpaceComboBox(string workSpaceId,  string directoryPath)
-    {
-        WorkSpaceId = workSpaceId;
-        DirectoryPath = directoryPath;
-    }
-    
-
 }

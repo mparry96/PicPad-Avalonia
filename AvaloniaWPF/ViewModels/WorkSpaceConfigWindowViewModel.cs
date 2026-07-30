@@ -18,7 +18,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 [SuppressMessage("ReSharper", "UsePatternMatching")]
 public partial class WorkSpaceConfigWindowViewModel : ViewModelBase
 {
-    [ObservableProperty] private WorkSpaceComboBox? workSpaceToConfigure;
+    [ObservableProperty] private string workSpaceIdObservable;
+    
+    [ObservableProperty] private string directoryPathObservable;
     
     public event Action? RequestClose;
     
@@ -42,23 +44,21 @@ public partial class WorkSpaceConfigWindowViewModel : ViewModelBase
 
         if (folders.Count > 0)
         {
-            WorkSpaceToConfigure?.DirectoryPath = folders[0].Path.LocalPath;
+           DirectoryPathObservable = folders[0].Path.LocalPath;
         }
     }
-
-
 
 
     [RelayCommand]
     public void SaveConfig()
     {
-        if (string.IsNullOrEmpty(WorkSpaceToConfigure?.WorkSpaceId) ||
-            string.IsNullOrEmpty(WorkSpaceToConfigure?.DirectoryPath))
+        if (string.IsNullOrEmpty(WorkSpaceIdObservable) ||
+            string.IsNullOrEmpty(DirectoryPathObservable))
         {
             return;
         }
         
-        if (!Directory.Exists(WorkSpaceToConfigure?.DirectoryPath))
+        if (!Directory.Exists(DirectoryPathObservable))
         {
             Alerts.AlertOnWorkSpaceConfigWindow("The File Path must exist");
             return;
@@ -72,20 +72,22 @@ public partial class WorkSpaceConfigWindowViewModel : ViewModelBase
         
         if (mainWindow.WorkSpaceCombobox?.Any(ws =>
                 string.Equals(ws.WorkSpaceId,
-                    WorkSpaceToConfigure.WorkSpaceId,
+                    WorkSpaceIdObservable,
                     StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(ws.DirectoryPath,
-                    WorkSpaceToConfigure.DirectoryPath,
+                    DirectoryPathObservable,
                     StringComparison.OrdinalIgnoreCase)) == true)
         {
             Alerts.AlertOnWorkSpaceConfigWindow("The WorkSpace must be unique");
             return; // workspace name or path already exists
         }
+
+        var newOne = new WorkSpaceComboBox()
+            { WorkSpaceId = WorkSpaceIdObservable, DirectoryPath = DirectoryPathObservable };
         
         mainWindow.WorkSpaceCombobox
-            ?.Add(WorkSpaceToConfigure); // Adds the new workspace to the dropdown combobox on MainWinow
-
-        mainWindow.SelectedWorkSpace = WorkSpaceToConfigure; // Update currently selected workspace
+            ?.Add(newOne); // Adds the new workspace to the dropdown combobox on MainWinow
+        mainWindow.SelectedWorkSpace = newOne; // Update currently selected workspace
             
         RequestClose?.Invoke();
     }
@@ -93,13 +95,13 @@ public partial class WorkSpaceConfigWindowViewModel : ViewModelBase
     [RelayCommand]
     public void DeleteConfig()
     {
-        if (string.IsNullOrEmpty(WorkSpaceToConfigure?.WorkSpaceId) ||
-            string.IsNullOrEmpty(WorkSpaceToConfigure?.DirectoryPath))
+        if (string.IsNullOrEmpty(WorkSpaceIdObservable) ||
+            string.IsNullOrEmpty(DirectoryPathObservable))
         {
             return;
         }
 
-        if (!Directory.Exists(WorkSpaceToConfigure?.DirectoryPath))
+        if (!Directory.Exists(DirectoryPathObservable))
         {
             return;
         }
@@ -113,7 +115,7 @@ public partial class WorkSpaceConfigWindowViewModel : ViewModelBase
 
         // Necessary complexity here because WorkSpaceToConfigure is not the same object instance as the one inside WorkSpaceCombobox
         var itemToRemove = mainWindow?.WorkSpaceCombobox?
-            .FirstOrDefault(x => x.WorkSpaceId == WorkSpaceToConfigure.WorkSpaceId);
+            .FirstOrDefault(x => x.WorkSpaceId == WorkSpaceIdObservable);
 
         if (itemToRemove != null)
         {
@@ -126,7 +128,8 @@ public partial class WorkSpaceConfigWindowViewModel : ViewModelBase
 
     public WorkSpaceConfigWindowViewModel(string id, string path)
     {
-        WorkSpaceToConfigure = new WorkSpaceComboBox(id, path);
+        WorkSpaceIdObservable = id;
+        DirectoryPathObservable = path;
     }
 
     public WorkSpaceConfigWindowViewModel()
