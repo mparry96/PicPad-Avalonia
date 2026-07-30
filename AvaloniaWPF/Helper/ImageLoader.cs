@@ -39,9 +39,6 @@ public static class ImageLoader
     {
         string fileName = Path.GetFileName(exactImagePath);
         
-        string directoryPath = Path.GetDirectoryName(fileName)!;
-        string folderName = Path.GetFileName(directoryPath);
-
         var imgInfo = new ImageInfo
         {
             Image = bitmap,

@@ -1,8 +1,5 @@
 using System;
-using System.Threading.Tasks;
-using AvaloniaWPF.ViewModels;
 using Serilog;
-using Avalonia.Threading;
 using AvaloniaWPF.Helpers;
 
 namespace AvaloniaWPF.Helper;

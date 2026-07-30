@@ -20,15 +20,25 @@
               Height="300"
               ColumnDefinitions="*"
               RowDefinitions="Auto,*">
-            <ComboBox Grid.Row="0"
-                     BorderThickness="0"
-                     SelectedItem="{Binding SelectedEditVersion}"
-                     ItemsSource="{Binding EditVersionsCombobox}"
-                     Background="Transparent"
-                     FontSize="18"
-                     HorizontalAlignment="Right"
-                     Margin="0,0,30,0">
-            </ComboBox>
+
+            <Grid Grid.Row="0" Grid.ColumnDefinitions="*,Auto" ColumnSpacing="20">
+
+                <TextBox Grid.Column="0" FontSize="17"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         TextWrapping="NoWrap"
+                         Text="{Binding ImageNameWithoutExtension, UpdateSourceTrigger=LostFocus}">
+                </TextBox>
+
+                <ComboBox Grid.Column="1" Grid.Row="0"
+                          BorderThickness="0"
+                          SelectedItem="{Binding SelectedEditVersion}"
+                          ItemsSource="{Binding EditVersionsCombobox}"
+                          Background="Transparent"
+                          FontSize="17"
+                          HorizontalAlignment="Right">
+                </ComboBox>
+            </Grid>
 
             <Border Grid.Row="1" BorderBrush="White" BorderThickness="3">
                 <Grid>

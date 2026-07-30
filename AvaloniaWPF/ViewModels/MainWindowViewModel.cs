@@ -168,8 +168,10 @@ public partial class MainWindowViewModel : ViewModelBase
             {
                 // Writes the bitmap image from clipboard to a physical file
                 string path = Path.Combine(SelectedWorkSpace.DirectoryPath, pastedImageName);
-                await using var stream = File.Create(path);
-                bitmapFromClipboard.Save(stream);
+                await using (var stream = File.Create(path))
+                {
+                    bitmapFromClipboard.Save(stream);
+                } // stream is disposed here
 
                 // Loads the new image to the UserControl List
                 ImageInfo imgInfo = ImageLoader.GetSingleImage(path, bitmapFromClipboard);

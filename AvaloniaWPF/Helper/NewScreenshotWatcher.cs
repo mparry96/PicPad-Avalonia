@@ -84,13 +84,13 @@ public sealed class NewScreenshotWatcher : IDisposable
 
             string newFilePath = Path.Combine(
                 workspacePath,
-                $"Screenshot {DateTime.Now:yyyy-MM-dd HH-mm-ss-fff}{ext}");
+                $"SS {DateTime.Now:yyyy-MM-dd HH-mm-ss-fff}{ext}");
 
             while (File.Exists(newFilePath))
             {
                 newFilePath = Path.Combine(
                     workspacePath,
-                    $"Screenshot {DateTime.Now:yyyy-MM-dd HH-mm-ss-fff}-{Guid.NewGuid():N}{ext}");
+                    $"SS {DateTime.Now:yyyy-MM-dd HH-mm-ss-fff}-{Guid.NewGuid():N}{ext}");
             }
 
             File.Move(originalPath, newFilePath);

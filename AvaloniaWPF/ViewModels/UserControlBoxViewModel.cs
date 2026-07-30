@@ -32,24 +32,48 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
     [ObservableProperty] private Bitmap? selectedImage;
 
+    [ObservableProperty] private string? selectedEditVersion;
+
+    [ObservableProperty] private ObservableCollection<string>? editVersionsCombobox = ["Original"];
+
+    [ObservableProperty] private string imageNameWithoutExtension = string.Empty; // Displayed on top of the UC box
+
+
     private string ImagePath { get; set; } = null!; // May point to an edited image 
 
-    [ObservableProperty] private ImageInfo? imageInfoThisUserControlBox; // Image Info always links to the orginal
+    private ImageInfo? ImageInfoThisUserControlBox { get; set; } // Image Info always links to the orginal
 
     public DateTime ImageLastModified { get; set; }
 
-    [ObservableProperty] private string? selectedEditVersion;
 
-    [ObservableProperty] private ObservableCollection<string>? editVersionsCombobox =
-    [
-        "Original"
-    ];
+    // this is only triggered when the textbox looses focus, don't want to rename after every character change
+    partial void OnImageNameWithoutExtensionChanged(string value)
+    {
+        if (ImageInfoThisUserControlBox == null)
+            return;
 
+        string oldPath = ImageInfoThisUserControlBox.FilePath;
 
+        string newPath = Path.Combine(
+            ImageInfoThisUserControlBox.ContainingFolderPath,
+            $"{value}{ImageInfoThisUserControlBox.Extension}");
+
+        // Nothing changed
+        if (oldPath == newPath)
+            return;
+
+        // Prevent overwriting an existing file
+        if (File.Exists(newPath))
+            return;
+
+        File.Move(oldPath, newPath);
+
+        // Update the stored path after the move succeeds
+        ImageInfoThisUserControlBox.FilePath = newPath;
+    }
+    
     partial void OnSelectedEditVersionChanged(string? value)
     {
-        Console.WriteLine(value);
-
         if (ImageInfoThisUserControlBox != null && value != null)
         {
             if (value.Contains("Edit"))
@@ -78,7 +102,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
             return;
 
         EditWindow ew = new EditWindow();
-        
+
         (ew.DataContext as EditWindowViewModel)?.BitmapToEdit = new Bitmap(ImagePath);
 
 
@@ -146,7 +170,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
             string newCopyfileName = Path.GetFileNameWithoutExtension(destinationPath);
             string editVersion = newCopyfileName.Split('_').Last();
 
-            SelectedEditVersion = editVersion;         // Then switch to the new edited image on the combobx
+            SelectedEditVersion = editVersion; // Then switch to the new edited image on the combobx
             ImagePath = destinationPath;
         }
 
@@ -215,6 +239,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
         };
 
         SelectedEditVersion = "Original";
+        ImageNameWithoutExtension = ImageInfoThisUserControlBox.ImageNameWithoutExtension;
 
         ObservableCollection<string> editOptions
             = Helper.PopulateEditVersionsComboBox.PopulateFromFile(ImageInfoThisUserControlBox);
