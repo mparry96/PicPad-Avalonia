@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -33,7 +34,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
     private string ImagePath { get; set; } = null!; // May point to an edited image 
 
-    [ObservableProperty] private ImageInfo? imageInfo; // Image Info always links to the orginal
+    [ObservableProperty] private ImageInfo? imageInfoThisUserControlBox; // Image Info always links to the orginal
 
     public DateTime ImageLastModified { get; set; }
 
@@ -49,13 +50,13 @@ public partial class UserControlBoxViewModel : ViewModelBase
     {
         Console.WriteLine(value);
 
-        if (ImageInfo != null && value != null)
+        if (ImageInfoThisUserControlBox != null && value != null)
         {
             if (value.Contains("Edit"))
             {
-                string pathToImageToLoad = Path.Combine(ImageInfo.ContainingFolderPath,
+                string pathToImageToLoad = Path.Combine(ImageInfoThisUserControlBox.ContainingFolderPath,
                     ImageInfo.PicPadEditedImagesFolderName,
-                    $"{ImageInfo.ImageNameWithoutExtension}_{value}{ImageInfo.Extension}");
+                    $"{ImageInfoThisUserControlBox.ImageNameWithoutExtension}_{value}{ImageInfoThisUserControlBox.Extension}");
 
                 ImagePath = pathToImageToLoad;
                 SelectedImage = new Bitmap(pathToImageToLoad);
@@ -63,8 +64,8 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
             if (value.Contains("Original"))
             {
-                ImagePath = ImageInfo.FilePath;
-                SelectedImage = new Bitmap(ImageInfo.FilePath);
+                ImagePath = ImageInfoThisUserControlBox.FilePath;
+                SelectedImage = new Bitmap(ImageInfoThisUserControlBox.FilePath);
             }
         }
     }
@@ -133,9 +134,21 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
         await EditWithPintaAsync(destinationPath); // Runs the Pinta Flatpak
 
-        SelectedImage = new Bitmap(destinationPath); // Reload the edited image
+        if (ImageInfoThisUserControlBox != null)
+        {
+            // Need to add to the edit image versions combobox if an edit version was created
+            ObservableCollection<string> editOptions
+                = Helper.PopulateEditVersionsComboBox.PopulateFromFile(ImageInfoThisUserControlBox);
+            EditVersionsCombobox = editOptions;
 
-        ImagePath = destinationPath;
+
+            string newCopyfileName = Path.GetFileNameWithoutExtension(destinationPath);
+            string editVersion = newCopyfileName.Split('_').Last();
+
+            SelectedEditVersion = editVersion;         // Then switch to the new edited image on the combobx
+            ImagePath = destinationPath;
+        }
+
 
         // Decided to keep the last modified date using the original
         // , to avoid re-shuffling the tile order after edits
@@ -194,7 +207,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
     public UserControlBoxViewModel(string imagePath)
     {
         ImagePath = imagePath;
-        ImageInfo = new ImageInfo()
+        ImageInfoThisUserControlBox = new ImageInfo()
         {
             FilePath = imagePath,
             Image = new Bitmap(imagePath)
@@ -202,31 +215,9 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
         SelectedEditVersion = "Original";
 
-
-        var supportedExtensions = new HashSet<string>([".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tiff"],
-            StringComparer.OrdinalIgnoreCase);
-
-        if (Directory.Exists(ImageInfo.EditedImagesLocation))
-        {
-            foreach (var file in Directory.EnumerateFiles(ImageInfo.EditedImagesLocation, $"{ImageInfo.ImageNameWithoutExtension}_Edit*.*",
-                         SearchOption.TopDirectoryOnly))
-            {
-                if (!File.Exists(file)) continue;
-
-                if (!supportedExtensions.Contains(Path.GetExtension(file)))
-                    continue;
-
-                string[] arrayOfFilename = Path.GetFileNameWithoutExtension(file).Split('_');
-
-                string lastPart = arrayOfFilename[^1];
-
-                if (!string.IsNullOrEmpty(lastPart))
-                {
-                    editVersionsCombobox?.Add(lastPart);
-                }
-            }
-        }
-
+        ObservableCollection<string> editOptions
+            = Helper.PopulateEditVersionsComboBox.PopulateFromFile(ImageInfoThisUserControlBox);
+        EditVersionsCombobox = editOptions;
 
         // these start as hidden for preview purposes
         DeleteButtonVisible = false;
