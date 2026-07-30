@@ -1,18 +1,23 @@
 using System.IO;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AvaloniaWPF.Models;
 
-public class WorkSpaceComboBox
+public partial class WorkSpaceComboBox : ObservableObject
 {
-    public string WorkSpaceId { get; set; }
+    [ObservableProperty]
+    private string workSpaceId;
+
+    [ObservableProperty]
+    private string directoryPath;
+  
     public string DisplayName => $"WorkSpace: {WorkSpaceId}";
     
-    public string DirectoryPath { get; set; }
-
     public WorkSpaceComboBox(string workSpaceId,  string directoryPath)
     {
         WorkSpaceId = workSpaceId;
         DirectoryPath = directoryPath;
     }
+    
 
 }

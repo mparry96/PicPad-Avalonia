@@ -7,7 +7,6 @@ public class ImageInfo
 {
     public const string PicPadEditedImagesFolderName = ".PicPad Edited Images";
     
-    public required Bitmap Image { get; set; }
     public required string FilePath { get; set; } = string.Empty;
     
     public string ContainingFolder =>

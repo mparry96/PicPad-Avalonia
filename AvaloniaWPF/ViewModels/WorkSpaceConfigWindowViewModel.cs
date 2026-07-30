@@ -2,11 +2,14 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Platform.Storage;
 using AvaloniaWPF.Helper;
 using AvaloniaWPF.Models;
 using CommunityToolkit.Mvvm.Input;
+
 
 namespace AvaloniaWPF.ViewModels;
 
@@ -16,9 +19,35 @@ using CommunityToolkit.Mvvm.ComponentModel;
 public partial class WorkSpaceConfigWindowViewModel : ViewModelBase
 {
     [ObservableProperty] private WorkSpaceComboBox? workSpaceToConfigure;
-
-
+    
     public event Action? RequestClose;
+    
+    
+    [RelayCommand]
+    private async Task BrowseFolder()
+    {
+        var mainWindow =
+            (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)
+            ?.MainWindow;
+
+        if (mainWindow == null)
+            return;
+
+        var folders = await mainWindow.StorageProvider.OpenFolderPickerAsync(
+            new FolderPickerOpenOptions
+            {
+                Title = "Select Workspace Folder",
+                AllowMultiple = false
+            });
+
+        if (folders.Count > 0)
+        {
+            WorkSpaceToConfigure?.DirectoryPath = folders[0].Path.LocalPath;
+        }
+    }
+
+
+
 
     [RelayCommand]
     public void SaveConfig()

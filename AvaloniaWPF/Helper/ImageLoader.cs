@@ -27,7 +27,6 @@ public static class ImageLoader
 
             images[fileName] = new ImageInfo
             {
-                Image = new Bitmap(file),
                 FilePath = file
             };
         }
@@ -41,7 +40,6 @@ public static class ImageLoader
         
         var imgInfo = new ImageInfo
         {
-            Image = bitmap,
             FilePath = exactImagePath
         };
 

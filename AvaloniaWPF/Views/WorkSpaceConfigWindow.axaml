@@ -43,11 +43,22 @@
             File Path
         </Label>
 
-        <TextBox Grid.Column="1" Grid.Row="1" 
-                 Text="{Binding WorkSpaceToConfigure.DirectoryPath , FallbackValue='' }"
-                 MinWidth="300" 
-                 PlaceholderText="*File Path To Images/Notes*">
-        </TextBox>
+        <Grid Grid.Column="1" Grid.Row="1"
+              ColumnDefinitions="*,Auto"
+              ColumnSpacing="10">
+
+            <TextBox Grid.Column="0"
+                     Text="{Binding WorkSpaceToConfigure.DirectoryPath, FallbackValue=''}"
+                     MinWidth="250"
+                     PlaceholderText="*File Path To Images/Notes*" />
+
+            <Button Grid.Column="1"
+                    MinWidth="70"
+                    Command="{Binding BrowseFolderCommand}">
+                Browse
+            </Button>
+
+        </Grid>
 
 
         <StackPanel Grid.Row="5" Grid.Column="0" HorizontalAlignment="Center"

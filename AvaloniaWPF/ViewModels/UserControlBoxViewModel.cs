@@ -22,6 +22,8 @@ namespace AvaloniaWPF.ViewModels;
 
 public partial class UserControlBoxViewModel : ViewModelBase
 {
+    #region Observable Properties
+
     [ObservableProperty] private bool editButtonVisible = true;
 
     [ObservableProperty] private bool saveButtonVisible = true;
@@ -38,6 +40,9 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
     [ObservableProperty] private string imageNameWithoutExtension = string.Empty; // Displayed on top of the UC box
 
+    #endregion
+
+    #region Properties
 
     private string ImagePath { get; set; } = null!; // May point to an edited image 
 
@@ -45,6 +50,45 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
     public DateTime ImageLastModified { get; set; }
 
+    #endregion
+
+    #region Constructor
+
+    public UserControlBoxViewModel(string imagePath)
+    {
+        ImagePath = imagePath;
+        ImageInfoThisUserControlBox = new ImageInfo()
+        {
+            FilePath = imagePath
+        };
+
+        SelectedEditVersion = "Original";
+        ImageNameWithoutExtension = ImageInfoThisUserControlBox.ImageNameWithoutExtension;
+
+        ObservableCollection<string> editOptions
+            = Helper.PopulateEditVersionsComboBox.PopulateFromFile(ImageInfoThisUserControlBox);
+        EditVersionsCombobox = editOptions;
+
+        // these start as hidden for preview purposes
+        DeleteButtonVisible = false;
+        EditButtonVisible = false;
+        SaveButtonVisible = false;
+        CopyButtonVisible = false;
+    }
+
+    public UserControlBoxViewModel()
+    {
+        // This 2nd constructor is just for the preview
+        // these start as hidden for preview purposes
+        DeleteButtonVisible = false;
+        EditButtonVisible = false;
+        SaveButtonVisible = false;
+        CopyButtonVisible = false;
+    }
+
+    #endregion
+    
+    #region OnChnage Event for Observable Properties
 
     // this is only triggered when the textbox looses focus, don't want to rename after every character change
     partial void OnImageNameWithoutExtensionChanged(string value)
@@ -70,8 +114,9 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
         // Update the stored path after the move succeeds
         ImageInfoThisUserControlBox.FilePath = newPath;
+        ImagePath = ImageInfoThisUserControlBox.FilePath;
     }
-    
+
     partial void OnSelectedEditVersionChanged(string? value)
     {
         if (ImageInfoThisUserControlBox != null && value != null)
@@ -93,6 +138,8 @@ public partial class UserControlBoxViewModel : ViewModelBase
             }
         }
     }
+
+    #endregion
 
 
     [RelayCommand]
@@ -227,39 +274,6 @@ public partial class UserControlBoxViewModel : ViewModelBase
         });
 
         userControlBoxViewModels.Remove(this);
-    }
-
-    public UserControlBoxViewModel(string imagePath)
-    {
-        ImagePath = imagePath;
-        ImageInfoThisUserControlBox = new ImageInfo()
-        {
-            FilePath = imagePath,
-            Image = new Bitmap(imagePath)
-        };
-
-        SelectedEditVersion = "Original";
-        ImageNameWithoutExtension = ImageInfoThisUserControlBox.ImageNameWithoutExtension;
-
-        ObservableCollection<string> editOptions
-            = Helper.PopulateEditVersionsComboBox.PopulateFromFile(ImageInfoThisUserControlBox);
-        EditVersionsCombobox = editOptions;
-
-        // these start as hidden for preview purposes
-        DeleteButtonVisible = false;
-        EditButtonVisible = false;
-        SaveButtonVisible = false;
-        CopyButtonVisible = false;
-    }
-
-    public UserControlBoxViewModel()
-    {
-        // This 2nd constructor is just for the preview
-        // these start as hidden for preview purposes
-        DeleteButtonVisible = false;
-        EditButtonVisible = false;
-        SaveButtonVisible = false;
-        CopyButtonVisible = false;
     }
 
     private async Task EditWithPintaAsync(string pathToEditableImage, bool forceClose = false)

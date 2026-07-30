@@ -48,6 +48,7 @@
                             <!-- New Snip Button-->
                             <Button Width="160"
                                     Classes="newButton"
+                                    ToolTip.Tip="Capture Screenshot"
                                     Command="{Binding SnipCommand}"
                                     Background="Aqua">
                                 <StackPanel Orientation="Horizontal">
@@ -67,6 +68,7 @@
                             <!-- Paste From Clipboard Button-->
                             <Button Width="160"
                                     Classes="newButton"
+                                    ToolTip.Tip="Paste From Clipboard"
                                     Command="{Binding PasteCommand}"
                                     Background="Aqua">
                                 <StackPanel Orientation="Horizontal">
@@ -124,7 +126,7 @@
                                     BorderThickness="0"
                                     Classes="newButton"
                                     Background="Aqua"
-                                    ToolTip.Tip="Configure Workspace">
+                                    ToolTip.Tip="Add Workspace">
 
                                 <Image Source="/Views/Resources/MainWindowIcon/plus-thick.png"
                                        Margin="8"

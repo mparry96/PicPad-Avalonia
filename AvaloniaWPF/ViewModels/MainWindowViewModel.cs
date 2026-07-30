@@ -32,7 +32,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty] private WorkSpaceComboBox? selectedWorkSpace;
 
-    [ObservableProperty] private ObservableCollection<WorkSpaceComboBox>? workSpaceCombobox;
+    [ObservableProperty] private ObservableCollection<WorkSpaceComboBox>? workSpaceCombobox = new();
 
     [ObservableProperty] private int itemsPerRow = 3;
 
@@ -177,7 +177,6 @@ public partial class MainWindowViewModel : ViewModelBase
                 ImageInfo imgInfo = ImageLoader.GetSingleImage(path, bitmapFromClipboard);
                 ImageBoxUserControlList?.Add(new UserControlBoxViewModel(imgInfo.FilePath)
                 {
-                    SelectedImage = imgInfo.Image,
                     ImageLastModified = DateTime.Now
                 });
             }
@@ -265,7 +264,6 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             ImageBoxUserControlList.Add(new UserControlBoxViewModel(Path.Combine(path, img.Key))
             {
-                SelectedImage = img.Value.Image,
                 ImageLastModified = File.GetLastWriteTime(Path.Combine(path, img.Key))
             });
         }
