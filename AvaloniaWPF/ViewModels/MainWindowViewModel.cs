@@ -117,7 +117,7 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             LoadImagesFromPath(SelectedWorkSpace.DirectoryPath); // Load images from the new path
         }
-  
+
         SaveConfigFromGui();
     }
 
@@ -127,8 +127,8 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         // Quick botch for now, simualte printscreen button
         // The watcher picks up the new image
-        await PressPrintScreenAsync();
-        return;
+        await KeySimulator.StartYdotooldService(); // essentially just terminal command "ydotoold &"
+        await KeySimulator.PrintScreenKey();
 
         // FYI, this would be the propper way to get a full screenshot for wayland, which then needs cropping to size 
         // await ScreenCapture.FullyScrenShotCapture("/home/mparry/Active Code/FullScreenshot.png");
@@ -142,7 +142,7 @@ public partial class MainWindowViewModel : ViewModelBase
             ImageBoxUserControlList?.Insert(0, new UserControlBoxViewModel(sourceImagePath)
             {
                 SelectedImage = new Bitmap(sourceImagePath),
-                ImageCreatedAt = File.GetCreationTime(sourceImagePath)
+                ImageLastModified = File.GetCreationTime(sourceImagePath)
             });
 
             MainWindow? mainWindow =
@@ -151,32 +151,6 @@ public partial class MainWindowViewModel : ViewModelBase
 
             // mainWindow?.MyScrollViewer.ScrollToEnd();
         });
-    }
-
-    // needs the service running via terminal command "ydotoold &"
-    private static async Task PressPrintScreenAsync()
-    {
-        // Start ydotoold if not already running
-        if (Process.GetProcessesByName("ydotoold").Length == 0)
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "bash",
-                Arguments = "-c \"ydotoold >/dev/null 2>&1 &\"",
-                UseShellExecute = false,
-                CreateNoWindow = true
-            });
-        await Task.Delay(1000);
-
-
-        using var process = Process.Start(new ProcessStartInfo
-        {
-            FileName = "ydotool",
-            Arguments = "key SysRq",
-            UseShellExecute = false
-        });
-
-        if (process != null)
-            await process.WaitForExitAsync();
     }
 
 
@@ -205,7 +179,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 ImageBoxUserControlList?.Add(new UserControlBoxViewModel(imgInfo.FilePath)
                 {
                     SelectedImage = imgInfo.Image,
-                    ImageCreatedAt = DateTime.Now
+                    ImageLastModified = DateTime.Now
                 });
             }
         }
@@ -293,7 +267,7 @@ public partial class MainWindowViewModel : ViewModelBase
             ImageBoxUserControlList.Add(new UserControlBoxViewModel(Path.Combine(path, img.Key))
             {
                 SelectedImage = img.Value.Image,
-                ImageCreatedAt = File.GetLastWriteTime(Path.Combine(path, img.Key))
+                ImageLastModified = File.GetLastWriteTime(Path.Combine(path, img.Key))
             });
         }
     }

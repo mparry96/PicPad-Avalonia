@@ -5,7 +5,7 @@ namespace AvaloniaWPF.Models;
 public class WorkSpaceComboBox
 {
     public string WorkSpaceId { get; set; }
-    public string DisplayName { get; set; }
+    public string DisplayName => $"WorkSpace: {WorkSpaceId}";
     
     public string DirectoryPath { get; set; }
 
@@ -13,8 +13,6 @@ public class WorkSpaceComboBox
     {
         WorkSpaceId = workSpaceId;
         DirectoryPath = directoryPath;
-        
-        DisplayName = $"WorkSpace: {WorkSpaceId}"; 
     }
 
 }

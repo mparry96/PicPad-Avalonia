@@ -31,7 +31,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
     private string ImagePath { get; set; } = null!;
     
-    public DateTime ImageCreatedAt { get; set; }
+    public DateTime ImageLastModified { get; set; }
 
     [RelayCommand]
     public void ViewCommand()
@@ -46,27 +46,65 @@ public partial class UserControlBoxViewModel : ViewModelBase
         ew.Show();
     }
 
+    private const string EditFolderName = ".PicPad Edited Images";
     [RelayCommand]
     public async Task EditCommand(Window owner)
     {
-        string originalFolder = Path.Combine(
+        string editedImagesFolder = Path.Combine(
             Path.GetDirectoryName(ImagePath)!,
-            ".PicPad Original Images");
+            EditFolderName);
 
-        Directory.CreateDirectory(originalFolder);
+        // If Editing an Edit, prevent the copying again
+        // Only doing the copy when editing the original, only that creates Edit1, Edit2 etc...
+        bool preventCopy = false;
+        string? currentDir = (Path.GetDirectoryName(ImagePath));
+        if (!string.IsNullOrEmpty(currentDir))
+        {
+            string? currentFolder = Path.GetFileName(Path.GetDirectoryName(ImagePath));
+           
+            if (currentFolder == EditFolderName)
+            {
+                editedImagesFolder = currentDir;
+                preventCopy = true;
+            }
+        }
 
-        string destinationPath = Path.Combine(originalFolder, Path.GetFileName(ImagePath));
+        string destinationPath = ImagePath;
 
-        File.Copy(ImagePath, destinationPath, overwrite: true);
+        if (!preventCopy) 
+        {
+            Directory.CreateDirectory(editedImagesFolder);
 
-        await EditWithPintaAsync();
+            int versionCount = 1;
+            string editName = $"{Path.GetFileNameWithoutExtension(ImagePath)}_Edit{versionCount}{Path.GetExtension(ImagePath)}";
+             destinationPath = Path.Combine(editedImagesFolder, editName);
         
-        SelectedImage = new Bitmap(ImagePath); // Reload the edited image
+            // Increment the filename version if one already exists
+            while (File.Exists(destinationPath))
+            {
+                versionCount++;  
+                editName = $"{Path.GetFileNameWithoutExtension(ImagePath)}_Edit{versionCount}{Path.GetExtension(ImagePath)}";
+                destinationPath = Path.Combine(editedImagesFolder, editName);
+            }
+        
+            File.Copy(ImagePath, destinationPath, overwrite: false);
+        }
+
+
+        await EditWithPintaAsync(destinationPath , true);  // Runs the Pinta Flatpak
+        
+        SelectedImage = new Bitmap(destinationPath); // Reload the edited image
+        
+        ImagePath = destinationPath;
+        
+        // Decided to keep the last modified date using the original
+        // , to avoid re-shuffling the tile order after edits
+       // ImageLastModified = DateTime.Now; 
          
         await MessageBoxManager
             .GetMessageBoxStandard(
                 "PicPad",
-                $"Re-Loaded Edited Image {Path.GetFileName(ImagePath)}")
+                $"Re-Loaded Edited Image {Path.GetFileName(destinationPath)}")
             .ShowWindowDialogAsync(owner);
 
     }
@@ -130,9 +168,9 @@ public partial class UserControlBoxViewModel : ViewModelBase
        // This constructor is just for the preview
     }
 
-    private async Task EditWithPintaAsync()
+    private async Task EditWithPintaAsync(string pathToEditableImage , bool forceClose = false)
     {
-        if (string.IsNullOrWhiteSpace(ImagePath) || !File.Exists(ImagePath))
+        if (string.IsNullOrWhiteSpace(pathToEditableImage) || !File.Exists(pathToEditableImage))
             return;
 
         var psi = new ProcessStartInfo
@@ -152,7 +190,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
             psi.ArgumentList.Add("flatpak");
             psi.ArgumentList.Add("run");
             psi.ArgumentList.Add("com.github.PintaProject.Pinta");
-            psi.ArgumentList.Add(ImagePath);
+            psi.ArgumentList.Add(pathToEditableImage);
         }
         else
         {
@@ -163,12 +201,12 @@ public partial class UserControlBoxViewModel : ViewModelBase
             psi.FileName = "/usr/bin/flatpak";
             psi.ArgumentList.Add("run");
             psi.ArgumentList.Add("com.github.PintaProject.Pinta");
-            psi.ArgumentList.Add(ImagePath);
+            psi.ArgumentList.Add(pathToEditableImage);
         }
 
         using var process = Process.Start(psi);
 
-        if (process == null)
+        if (process == null || forceClose) // forceClose used to debug, since pinta won't run in debug properly
             return;
 
         await process.WaitForExitAsync();   // Pinta has been closed
