@@ -18,7 +18,6 @@ public partial class EditWindowViewModel : ViewModelBase
 
     public EditWindowViewModel()
     {
-        BitmapToEdit ??= new Bitmap("/home/mparry/Pictures/pikachu/wide.jpg");
     }
 
 

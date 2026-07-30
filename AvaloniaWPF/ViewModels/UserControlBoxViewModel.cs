@@ -78,6 +78,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
             return;
 
         EditWindow ew = new EditWindow();
+        
         (ew.DataContext as EditWindowViewModel)?.BitmapToEdit = new Bitmap(ImagePath);
 
 
