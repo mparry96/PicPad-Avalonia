@@ -55,7 +55,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
             {
                 string pathToImageToLoad = Path.Combine(ImageInfo.ContainingFolderPath,
                     ImageInfo.PicPadEditedImagesFolderName,
-                    $"{ImageInfo.ImageName}_{value}{ImageInfo.Extension}");
+                    $"{ImageInfo.ImageNameWithoutExtension}_{value}{ImageInfo.Extension}");
 
                 ImagePath = pathToImageToLoad;
                 SelectedImage = new Bitmap(pathToImageToLoad);
@@ -131,7 +131,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
         }
 
 
-        await EditWithPintaAsync(destinationPath, true); // Runs the Pinta Flatpak
+        await EditWithPintaAsync(destinationPath); // Runs the Pinta Flatpak
 
         SelectedImage = new Bitmap(destinationPath); // Reload the edited image
 
@@ -208,7 +208,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
         if (Directory.Exists(ImageInfo.EditedImagesLocation))
         {
-            foreach (var file in Directory.EnumerateFiles(ImageInfo.EditedImagesLocation, "*.*",
+            foreach (var file in Directory.EnumerateFiles(ImageInfo.EditedImagesLocation, $"{ImageInfo.ImageNameWithoutExtension}_Edit*.*",
                          SearchOption.TopDirectoryOnly))
             {
                 if (!File.Exists(file)) continue;

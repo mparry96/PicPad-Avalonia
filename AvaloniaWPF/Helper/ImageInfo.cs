@@ -15,8 +15,11 @@ public class ImageInfo
     public string Extension =>
         Path.GetExtension(FilePath);
     
-    public string ImageName =>
+    public string ImageNameWithoutExtension =>
         Path.GetFileNameWithoutExtension(FilePath);
+    
+    public string ImageName =>
+        Path.GetFileName(FilePath);
     
     public string EditedImagesLocation => Path.Combine(ContainingFolderPath, PicPadEditedImagesFolderName);
     
