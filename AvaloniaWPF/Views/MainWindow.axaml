@@ -39,8 +39,8 @@
 
                     <Grid HorizontalAlignment="Stretch"
                           Margin="20"
-                          ColumnSpacing="60"
-                          ColumnDefinitions="Auto,Auto,Auto,Auto,Auto"
+                          ColumnSpacing="160"
+                          ColumnDefinitions="Auto,Auto"
                           RowDefinitions="58">
 
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="30">
@@ -84,31 +84,14 @@
                                     </Image>
                                 </StackPanel>
                             </Button>
-
-                            <!-- ~1~ Delete All Button@1@ -->
-                            <!-- <Button Width="200" -->
-                            <!--         Classes="newButton" -->
-                            <!--         Background="Aqua"> -->
-                            <!--     <StackPanel Orientation="Horizontal"> -->
-                            <!--         <TextBlock Foreground="Black"  -->
-                            <!--                    FontSize="20" -->
-                            <!--                    FontWeight="Bold" -->
-                            <!--                    VerticalAlignment="Center">Delete</TextBlock> -->
-                            <!--         <Image Source="/Views/Resources/MainWindowIcon/Delete.png" -->
-                            <!--                Margin="8" -->
-                            <!--                RenderOptions.BitmapInterpolationMode="HighQuality"> -->
-                            <!--         </Image> -->
-                            <!--     </StackPanel> -->
-                            <!-- </Button> -->
-                            <!-- -->
                         </StackPanel>
 
 
-                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
                             <!--Workspace Combobox-->
                             <!--User Control Box Size Combobox-->
                             <ComboBox VerticalAlignment="Stretch"
-                                      MinWidth="400"
+                                      MinWidth="600"
                                       FontSize="20"
                                       ItemsSource="{Binding WorkSpaceCombobox}"
                                       SelectedItem="{Binding SelectedWorkSpace}">
@@ -123,11 +106,9 @@
                             <!--Add Workspace Button-->
                             <Button Width="110"
                                     Command="{Binding AddWorkspaceCommand}"
-                                    BorderThickness="0"
                                     Classes="newButton"
                                     Background="Aqua"
                                     ToolTip.Tip="Add Workspace">
-
                                 <Image Source="/Views/Resources/MainWindowIcon/plus-thick.png"
                                        Margin="8"
                                        RenderOptions.BitmapInterpolationMode="HighQuality">
@@ -137,11 +118,9 @@
                             <!--Configure Workspace Button-->
                             <Button Width="110"
                                     Command="{Binding ConfigureWorkspaceCommand}"
-                                    BorderThickness="0"
                                     Classes="newButton"
                                     Background="Aqua"
                                     ToolTip.Tip="Configure Workspace">
-
                                 <Image Source="/Views/Resources/MainWindowIcon/WorkSpace.png"
                                        Margin="8"
                                        RenderOptions.BitmapInterpolationMode="HighQuality">

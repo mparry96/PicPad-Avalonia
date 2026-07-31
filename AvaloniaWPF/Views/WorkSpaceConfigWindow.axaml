@@ -4,12 +4,10 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewModels="clr-namespace:AvaloniaWPF.ViewModels"
         mc:Ignorable="d" 
-        d:DesignWidth="500" 
-        d:DesignHeight="240"
         x:DataType="viewModels:WorkSpaceConfigWindowViewModel"
         x:Class="AvaloniaWPF.Views.WorkSpaceConfigWindow"
         Width="500"
-        Height="240"
+        Height="220"
         Background="#FF373737"
         Title="{Binding Title}">
     
@@ -59,15 +57,16 @@
         </Grid>
 
 
-        <StackPanel Grid.Row="5" Grid.Column="0" HorizontalAlignment="Center"
+        <StackPanel Grid.Row="2" Grid.Column="0" HorizontalAlignment="Center"
                     Spacing="30"
                     Orientation="Horizontal" Grid.ColumnSpan="2">
             
             <Button MinWidth="120" Background="Maroon"
+                    ToolTip.Tip="Image Files will not be deleted from disk"
                     FontWeight="Bold"
                     Command="{Binding DeleteConfig}"
                     HorizontalContentAlignment="Center">
-                Delete
+                Remove
             </Button>
 
             <Button MinWidth="120" Background="DarkGreen"
