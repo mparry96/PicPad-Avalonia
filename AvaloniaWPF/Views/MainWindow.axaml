@@ -47,6 +47,7 @@
 
                             <!-- New Snip Button-->
                             <Button Width="160"
+                                    IsEnabled="{Binding LeftButtonsEnabled}"
                                     Classes="newButton"
                                     ToolTip.Tip="Capture Screenshot"
                                     Command="{Binding SnipCommand}"
@@ -67,6 +68,7 @@
 
                             <!-- Paste From Clipboard Button-->
                             <Button Width="160"
+                                    IsEnabled="{Binding LeftButtonsEnabled}"
                                     Classes="newButton"
                                     ToolTip.Tip="Paste From Clipboard"
                                     Command="{Binding PasteCommand}"
@@ -148,24 +150,27 @@
                 Grid.Column="0">
 
                 <Grid>
-                    <TextBlock Foreground="White"
-                               IsVisible="{Binding ShowIntroMessage}"
-                               FontSize="20"
-                               VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <Viewbox MaxHeight="500">
+                        <TextBlock Foreground="White"
+                                   Margin="100"
+                                   IsVisible="{Binding ShowIntroMessage}"
+                                   FontSize="20"
+                                   VerticalAlignment="Center" HorizontalAlignment="Center">
 
-                        Welcome to PicPad!
-                        <LineBreak />
-                        <LineBreak />
-                        -This program is a screenshot and image manager.
-                        <LineBreak />
-                        <LineBreak />
-                        -Start by adding a workspace via the above "+" button.
-                        <LineBreak />
-                        <LineBreak />
-                        -Each workspace represents a folder on your disk where images are stored.
+                            Welcome to PicPad!
+                            <LineBreak />
+                            <LineBreak />
+                            -This program is a screenshot and image manager.
+                            <LineBreak />
+                            <LineBreak />
+                            -Start by adding a workspace via the above "+" button.
+                            <LineBreak />
+                            <LineBreak />
+                            -Each workspace represents a folder on your disk where images are stored.
 
 
-                    </TextBlock>
+                        </TextBlock>
+                    </Viewbox>
 
 
                     <!--ImageBoxUserControlList in a wrap-panel , in a scroll viewer-->

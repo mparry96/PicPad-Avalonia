@@ -31,6 +31,8 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private ObservableCollection<UserControlBoxViewModel>? imageBoxUserControlList;
 
     [ObservableProperty] private bool showIntroMessage = false;
+    
+    [ObservableProperty] private bool leftButtonsEnabled = false;
 
     [ObservableProperty] private WorkSpaceComboBox? selectedWorkSpace;
 
@@ -55,10 +57,16 @@ public partial class MainWindowViewModel : ViewModelBase
         // Load Config to the MainWindow visuals
         JsonConfigCached = LoadConfigForGui();
 
-        if (JsonConfigCached.WorkSpaces is { Count: 0 })
+        if (JsonConfigCached.WorkSpaces is null or { Count: 0 })
         {
             ShowIntroMessage = true;
         }
+
+        if (SelectedWorkSpace == null)
+        {
+            LeftButtonsEnabled = false;
+        }
+        
 
 
         if (!string.IsNullOrEmpty(JsonConfigCached.SelectedWorkSpace?.DirectoryPath))
@@ -225,6 +233,9 @@ public partial class MainWindowViewModel : ViewModelBase
         SaveConfigFromGui();
 
         ShowIntroMessage = false;
+        
+        LeftButtonsEnabled = value != null;
+
         
         if (!string.IsNullOrEmpty(SelectedWorkSpace?.DirectoryPath))
         {
