@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -38,28 +39,29 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private readonly NewScreenshotWatcher? _screenshotWatcher; // keeps it alive at runtime
 
+    private CancellationTokenSource? _saveCts;
+
+    private static JsonConfig JsonConfigCached = new();
+
 
     public MainWindowViewModel()
     {
+        // axaml preview actually runs the code, so this prevents funky behavior with Watcher and JSON config
+        if (Design.IsDesignMode) return;
+
         LoggingWithSerilog.LoggingWithSerilogStart();
 
         // Load Config to the MainWindow visuals
-        var conf = LoadConfigForGui();
+        JsonConfigCached = LoadConfigForGui();
 
-        if (!string.IsNullOrEmpty(conf.SelectedWorkSpace?.DirectoryPath))
+
+        if (!string.IsNullOrEmpty(JsonConfigCached.SelectedWorkSpace?.DirectoryPath))
         {
-            LoadImagesFromPath(conf.SelectedWorkSpace.DirectoryPath);
+            LoadImagesFromPath(JsonConfigCached.SelectedWorkSpace.DirectoryPath);
         }
 
-        // IMPORTANT:
-        // Do not run FileSystemWatcher inside Avalonia/Rider designer preview.
-        // FYI the watcher is clever, so it won't copy pre-existing screenshots from the screenshots folder
-        // It only moves new ones that are created whilest the application is open
-        if (!Design.IsDesignMode)
-        {
-            _screenshotWatcher = new NewScreenshotWatcher(this);
-            _screenshotWatcher.StartWatchingPictures();
-        }
+        _screenshotWatcher = new NewScreenshotWatcher(this);
+        _screenshotWatcher.StartWatchingPictures();
     }
 
     #region Relay Commands
@@ -70,7 +72,7 @@ public partial class MainWindowViewModel : ViewModelBase
         var configWorkSpaceWindow = new WorkSpaceConfigWindow
         {
             DataContext =
-                new WorkSpaceConfigWindowViewModel(){Title = "Add WorkSpace"},
+                new WorkSpaceConfigWindowViewModel() { Title = "Add WorkSpace" },
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
 
@@ -78,7 +80,7 @@ public partial class MainWindowViewModel : ViewModelBase
             ?.MainWindow;
         if (owner != null)
             await configWorkSpaceWindow.ShowDialog(owner);
-        
+
         if (SelectedWorkSpace != null)
             LoadImagesFromPath(SelectedWorkSpace.DirectoryPath); // Load images from the new path
         SaveConfigFromGui();
@@ -128,14 +130,14 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         var desktop = (IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!;
         desktop.MainWindow?.Hide();
-        
+
         await Task.Delay(200);
-        
+
         // Quick botch for now, simualte printscreen button
         // The watcher picks up the new image
         await KeySimulator.StartYdotooldService(); // essentially just terminal command "ydotoold &"
         await KeySimulator.PrintScreenKey();
-        
+
         desktop.MainWindow?.Show();
 
         // FYI, this would be the propper way to get a full screenshot for wayland, which then needs cropping to size 
@@ -179,12 +181,12 @@ public partial class MainWindowViewModel : ViewModelBase
 
                 // Loads the new image to the UserControl List
                 ImageInfo imgInfo = ImageLoader.GetSingleImage(path, bitmapFromClipboard);
-                
+
                 var imgBoxUc = new UserControlBoxViewModel();
                 imgBoxUc.LoadImageIntoUserControlBox(imgInfo.FilePath);
-                
-                
-                ImageBoxUserControlList?.Insert(0,imgBoxUc);
+
+
+                ImageBoxUserControlList?.Insert(0, imgBoxUc);
             }
         }
 
@@ -195,6 +197,16 @@ public partial class MainWindowViewModel : ViewModelBase
 
 
     #region OnChange Methods
+
+    partial void OnWindowWidthChanged(double value)
+    {
+        ScheduleSave();
+    }
+
+    partial void OnWindowHeightChanged(double value)
+    {
+        ScheduleSave();
+    }
 
     partial void OnSelectedWorkSpaceChanged(WorkSpaceComboBox? value)
     {
@@ -214,10 +226,9 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private void SaveConfigFromGui()
     {
-        JsonConfig jsonConfig = ConfigManager.LoadConfig();
-
-        jsonConfig.WorkSpaces = WorkSpaceCombobox;
-        jsonConfig.SelectedWorkSpace = SelectedWorkSpace;
+        // ensures JsonConfigCached is in sync with the UI observable object changes
+        JsonConfigCached.WorkSpaces = WorkSpaceCombobox;
+        JsonConfigCached.SelectedWorkSpace = SelectedWorkSpace;
 
         Window? owner = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)
             ?.MainWindow;
@@ -225,14 +236,14 @@ public partial class MainWindowViewModel : ViewModelBase
         // WindowResolution will remain unchanged from the LoadConfig result unless the owner window exists
         if (owner != null)
         {
-            jsonConfig.WindowResolution = new MainWindowResolution()
+            JsonConfigCached.WindowResolution = new MainWindowResolution()
             {
                 WindowWidth = owner.Width,
                 WindowHeight = owner.Height
             };
         }
 
-        ConfigManager.SaveConfig(jsonConfig);
+        ConfigManager.SaveConfig(JsonConfigCached);
     }
 
     private JsonConfig LoadConfigForGui()
@@ -270,9 +281,22 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             var imgBoxUc = new UserControlBoxViewModel();
             imgBoxUc.LoadImageIntoUserControlBox(Path.Combine(path, img.Key));
-            
+
             ImageBoxUserControlList.Add(imgBoxUc);
         }
+    }
+
+
+    private void ScheduleSave()
+    {
+        _saveCts?.Cancel();
+        _saveCts = new CancellationTokenSource();
+
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(500, _saveCts.Token);
+            await Dispatcher.UIThread.InvokeAsync(SaveConfigFromGui);
+        });
     }
 
     #endregion
