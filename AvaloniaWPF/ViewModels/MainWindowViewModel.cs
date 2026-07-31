@@ -70,7 +70,7 @@ public partial class MainWindowViewModel : ViewModelBase
         var configWorkSpaceWindow = new WorkSpaceConfigWindow
         {
             DataContext =
-                new WorkSpaceConfigWindowViewModel("Name Of WorkSpace", "Directory Containing Images"),
+                new WorkSpaceConfigWindowViewModel(){Title = "Add WorkSpace"},
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
 
@@ -97,7 +97,11 @@ public partial class MainWindowViewModel : ViewModelBase
         var configWorkSpaceWindow = new WorkSpaceConfigWindow
         {
             DataContext =
-                new WorkSpaceConfigWindowViewModel(SelectedWorkSpace.WorkSpaceId, SelectedWorkSpace.DirectoryPath),
+                new WorkSpaceConfigWindowViewModel()
+                {
+                    WorkSpaceIdObservable = SelectedWorkSpace.WorkSpaceId,
+                    DirectoryPathObservable = SelectedWorkSpace.DirectoryPath
+                },
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
 
@@ -136,17 +140,11 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
-            // Load the new image into the gui, newest at the top left
-            ImageBoxUserControlList?.Insert(0, new UserControlBoxViewModel(sourceImagePath)
-            {
-                SelectedImage = new Bitmap(sourceImagePath),
-                ImageLastModified = File.GetCreationTime(sourceImagePath)
-            });
+            var imgBoxUc = new UserControlBoxViewModel();
+            imgBoxUc.LoadImageIntoUserControlBox(sourceImagePath);
 
-            // MainWindow? mainWindow =
-            //     (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)
-            //     ?.MainWindow as MainWindow;
-            // mainWindow?.MyScrollViewer.ScrollToEnd();
+            // Load the new image into the gui, newest at the top left
+            ImageBoxUserControlList?.Insert(0, imgBoxUc);
         });
     }
 
@@ -175,10 +173,12 @@ public partial class MainWindowViewModel : ViewModelBase
 
                 // Loads the new image to the UserControl List
                 ImageInfo imgInfo = ImageLoader.GetSingleImage(path, bitmapFromClipboard);
-                ImageBoxUserControlList?.Add(new UserControlBoxViewModel(imgInfo.FilePath)
-                {
-                    ImageLastModified = DateTime.Now
-                });
+                
+                var imgBoxUc = new UserControlBoxViewModel();
+                imgBoxUc.LoadImageIntoUserControlBox(imgInfo.FilePath);
+                
+                
+                ImageBoxUserControlList?.Add(imgBoxUc);
             }
         }
 
@@ -262,10 +262,10 @@ public partial class MainWindowViewModel : ViewModelBase
         foreach (KeyValuePair<string, ImageInfo> img in imagesDict
                      .OrderByDescending(x => File.GetLastWriteTime(Path.Combine(path, x.Key))))
         {
-            ImageBoxUserControlList.Add(new UserControlBoxViewModel(Path.Combine(path, img.Key))
-            {
-                ImageLastModified = File.GetLastWriteTime(Path.Combine(path, img.Key))
-            });
+            var imgBoxUc = new UserControlBoxViewModel();
+            imgBoxUc.LoadImageIntoUserControlBox(Path.Combine(path, img.Key));
+            
+            ImageBoxUserControlList.Add(imgBoxUc);
         }
     }
 

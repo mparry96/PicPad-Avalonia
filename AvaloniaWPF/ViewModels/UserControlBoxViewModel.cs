@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
@@ -54,37 +53,15 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
     #region Constructor
 
-    public UserControlBoxViewModel(string imagePath)
-    {
-        ImagePath = imagePath;
-        ImageInfoThisUserControlBox = new ImageInfo()
-        {
-            FilePath = imagePath
-        };
-
-        SelectedEditVersion = "Original";
-        ImageNameWithoutExtension = ImageInfoThisUserControlBox.ImageNameWithoutExtension;
-
-        ObservableCollection<string> editOptions
-            = Helper.PopulateEditVersionsComboBox.PopulateFromFile(ImageInfoThisUserControlBox);
-        EditVersionsCombobox = editOptions;
-
-        // these start as hidden for preview purposes
-        DeleteButtonVisible = false;
-        EditButtonVisible = false;
-        SaveButtonVisible = false;
-        CopyButtonVisible = false;
-    }
-
     public UserControlBoxViewModel()
     {
-        // This 2nd constructor is just for the preview
         // these start as hidden for preview purposes
         DeleteButtonVisible = false;
         EditButtonVisible = false;
         SaveButtonVisible = false;
         CopyButtonVisible = false;
     }
+    
 
     #endregion
     
@@ -140,6 +117,26 @@ public partial class UserControlBoxViewModel : ViewModelBase
     }
 
     #endregion
+
+
+    public void LoadImageIntoUserControlBox(string imagePath)
+    {
+        ImagePath = imagePath;
+        SelectedImage = new Bitmap(imagePath);
+        ImageLastModified = File.GetCreationTime(imagePath);
+            
+        ImageInfoThisUserControlBox = new ImageInfo()
+        {
+            FilePath = imagePath
+        };
+
+        SelectedEditVersion = "Original";
+        ImageNameWithoutExtension = ImageInfoThisUserControlBox.ImageNameWithoutExtension;
+
+        ObservableCollection<string> editOptions
+            = Helper.PopulateEditVersionsComboBox.PopulateFromFile(ImageInfoThisUserControlBox);
+        EditVersionsCombobox = editOptions;
+    }
 
 
     [RelayCommand]

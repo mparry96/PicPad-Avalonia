@@ -18,9 +18,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 [SuppressMessage("ReSharper", "UsePatternMatching")]
 public partial class WorkSpaceConfigWindowViewModel : ViewModelBase
 {
-    [ObservableProperty] private string workSpaceIdObservable;
+    [ObservableProperty] private string title = "WorkSpace Configuration";
     
-    [ObservableProperty] private string directoryPathObservable;
+    [ObservableProperty] private string workSpaceIdObservable = string.Empty;
+
+    [ObservableProperty] private string directoryPathObservable = string.Empty;
     
     public event Action? RequestClose;
     
@@ -69,17 +71,20 @@ public partial class WorkSpaceConfigWindowViewModel : ViewModelBase
 
 
         if (mainWindow == null) return;
-        
-        if (mainWindow.WorkSpaceCombobox?.Any(ws =>
-                string.Equals(ws.WorkSpaceId,
-                    WorkSpaceIdObservable,
-                    StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(ws.DirectoryPath,
-                    DirectoryPathObservable,
-                    StringComparison.OrdinalIgnoreCase)) == true)
+
+        if (Title == "Add WorkSpace") // Only need to check it already exists when adding a new one
         {
-            Alerts.AlertOnWorkSpaceConfigWindow("The WorkSpace must be unique");
-            return; // workspace name or path already exists
+            if (mainWindow.WorkSpaceCombobox?.Any(ws =>
+                    string.Equals(ws.WorkSpaceId,
+                        WorkSpaceIdObservable,
+                        StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(ws.DirectoryPath,
+                        DirectoryPathObservable,
+                        StringComparison.OrdinalIgnoreCase)) == true)
+            {
+                Alerts.AlertOnWorkSpaceConfigWindow("The WorkSpace must be unique");
+                return; // workspace name or path already exists
+            }
         }
 
         var newOne = new WorkSpaceComboBox()
@@ -123,17 +128,5 @@ public partial class WorkSpaceConfigWindowViewModel : ViewModelBase
         }
         
         RequestClose?.Invoke();
-    }
-
-
-    public WorkSpaceConfigWindowViewModel(string id, string path)
-    {
-        WorkSpaceIdObservable = id;
-        DirectoryPathObservable = path;
-    }
-
-    public WorkSpaceConfigWindowViewModel()
-    {
-        // Keep this, the constructor without any parameters seems required for rendering the Xaml preview
     }
 }

@@ -11,7 +11,7 @@
         Width="500"
         Height="240"
         Background="#FF373737"
-        Title="WorkSpace Configuration">
+        Title="{Binding Title}">
     
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,
@@ -35,8 +35,7 @@
 
         <TextBox Grid.Column="1" Grid.Row="0" 
                  Text="{Binding WorkSpaceIdObservable , FallbackValue='' }"
-                 MinWidth="300" 
-                 PlaceholderText="*WorkSpace Name*">
+                 MinWidth="300">
         </TextBox>
 
         <Label Grid.Column="0" Grid.Row="1" VerticalAlignment="Center">
@@ -49,8 +48,7 @@
 
             <TextBox Grid.Column="0"
                      Text="{Binding DirectoryPathObservable, FallbackValue=''}"
-                     MinWidth="250"
-                     PlaceholderText="*File Path To Images/Notes*" />
+                     MinWidth="250"/>
 
             <Button Grid.Column="1"
                     MinWidth="70"
