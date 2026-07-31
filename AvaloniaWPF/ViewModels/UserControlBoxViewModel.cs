@@ -23,6 +23,8 @@ public partial class UserControlBoxViewModel : ViewModelBase
 {
     #region Observable Properties
 
+    [ObservableProperty] private bool disableNameChanges;
+
     [ObservableProperty] private bool editButtonVisible = true;
 
     [ObservableProperty] private bool saveButtonVisible = true;
@@ -64,7 +66,6 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
     #endregion
 
-    
 
     public void LoadImageIntoUserControlBox(string imagePath)
     {
@@ -85,8 +86,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
         EditVersionsCombobox = editOptions;
     }
 
-    
-    
+
     #region OnChnage Event for Observable Properties
 
     // this is only triggered when the textbox looses focus, don't want to rename after every character change
@@ -111,9 +111,37 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
         File.Move(oldPath, newPath);
 
+        // Rename related edit files
+        if (EditVersionsCombobox != null)
+        {
+            foreach (var cb in EditVersionsCombobox)
+            {
+                if (cb == "Original") continue;
+                
+                if (ImageInfoThisUserControlBox?.ContainingFolderPath == null) continue;
+                
+                string extension = Path.GetExtension(ImagePath);
+
+                string oldPathEdit = Path.Combine(ImageInfoThisUserControlBox.ContainingFolderPath
+                    , ImageInfo.PicPadEditedImagesFolderName
+                    , $"{ImageInfoThisUserControlBox.ImageNameWithoutExtension}_{cb}{extension}");
+
+                string newPathEdit = Path.Combine(ImageInfoThisUserControlBox.ContainingFolderPath
+                    , ImageInfo.PicPadEditedImagesFolderName
+                    , $"{value}_{cb}{extension}");
+
+                File.Move(oldPathEdit, newPathEdit);
+            }
+        }
+
         // Update the stored path after the move succeeds
-        ImageInfoThisUserControlBox.FilePath = newPath;
-        ImagePath = ImageInfoThisUserControlBox.FilePath;
+        ImageInfoThisUserControlBox?.FilePath = newPath;
+        string? filePath = ImageInfoThisUserControlBox?.FilePath;
+
+        if (!string.IsNullOrEmpty(filePath))
+        {
+            ImagePath = filePath;
+        }
     }
 
     partial void OnSelectedEditVersionChanged(string? value)
@@ -122,6 +150,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
         {
             if (value.Contains("Edit"))
             {
+                DisableNameChanges = true;
                 string pathToImageToLoad = Path.Combine(ImageInfoThisUserControlBox.ContainingFolderPath,
                     ImageInfo.PicPadEditedImagesFolderName,
                     $"{ImageInfoThisUserControlBox.ImageNameWithoutExtension}_{value}{ImageInfoThisUserControlBox.Extension}");
@@ -132,6 +161,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
             if (value.Contains("Original"))
             {
+                DisableNameChanges = false;
                 ImagePath = ImageInfoThisUserControlBox.FilePath;
                 SelectedImage = new Bitmap(ImageInfoThisUserControlBox.FilePath);
             }
@@ -320,7 +350,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
         if (userControlBoxViewModels == null || string.IsNullOrEmpty(ImagePath))
             return;
-        
+
         Process.Start(new ProcessStartInfo
         {
             FileName = "gio",
@@ -331,26 +361,25 @@ public partial class UserControlBoxViewModel : ViewModelBase
             },
             UseShellExecute = false
         });
-        
+
 
         if (SelectedEditVersion == null) return;
 
 
-        if (SelectedEditVersion == "Original")   // Delete all edits too
+        if (SelectedEditVersion == "Original") // Delete all edits too
         {
             EditVersionsCombobox?.Remove(SelectedEditVersion); // Removes Original as option
-          
+
             // Deletes all the related edit files
             if (EditVersionsCombobox != null)
                 foreach (var cb in EditVersionsCombobox)
                 {
                     if (ImageInfoThisUserControlBox?.ContainingFolderPath != null)
                     {
-                        
                         string extension = Path.GetExtension(ImagePath);
 
                         string editToDelete = Path.Combine(ImageInfoThisUserControlBox.ContainingFolderPath
-                            ,ImageInfo.PicPadEditedImagesFolderName
+                            , ImageInfo.PicPadEditedImagesFolderName
                             , $"{ImageInfoThisUserControlBox.ImageNameWithoutExtension}_{cb}{extension}");
 
                         Process.Start(new ProcessStartInfo
@@ -370,11 +399,11 @@ public partial class UserControlBoxViewModel : ViewModelBase
             userControlBoxViewModels.Remove(this);
             return;
         }
-        
+
 
         EditVersionsCombobox?.Remove(SelectedEditVersion); // remove edit version only from the dropdown
-        SelectedEditVersion = EditVersionsCombobox?[0]; // Switch to the first combobox item, which should be the original
-        
+        SelectedEditVersion =
+            EditVersionsCombobox?[0]; // Switch to the first combobox item, which should be the original
     }
 
     private async Task EditWithPintaAsync(string pathToEditableImage, bool forceClose = false)
