@@ -18,7 +18,7 @@ public static class PopulateEditVersionsComboBox
         if (Directory.Exists(imageInfo.EditedImagesLocation))
         {
             foreach (var file in Directory.EnumerateFiles(imageInfo.EditedImagesLocation, $"{imageInfo.ImageNameWithoutExtension}_Edit*.*",
-                         SearchOption.TopDirectoryOnly))
+                         SearchOption.TopDirectoryOnly).OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
             {
                 if (!File.Exists(file)) continue;
 

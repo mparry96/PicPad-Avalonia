@@ -126,10 +126,17 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     public async Task SnipCommand()
     {
+        var desktop = (IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!;
+        desktop.MainWindow?.Hide();
+        
+        await Task.Delay(200);
+        
         // Quick botch for now, simualte printscreen button
         // The watcher picks up the new image
         await KeySimulator.StartYdotooldService(); // essentially just terminal command "ydotoold &"
         await KeySimulator.PrintScreenKey();
+        
+        desktop.MainWindow?.Show();
 
         // FYI, this would be the propper way to get a full screenshot for wayland, which then needs cropping to size 
         // await ScreenCapture.FullyScrenShotCapture("/home/mparry/Active Code/FullScreenshot.png");

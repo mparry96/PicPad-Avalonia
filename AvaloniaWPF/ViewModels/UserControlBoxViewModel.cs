@@ -64,6 +64,29 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
     #endregion
 
+    
+
+    public void LoadImageIntoUserControlBox(string imagePath)
+    {
+        ImagePath = imagePath;
+        SelectedImage = new Bitmap(imagePath);
+        ImageLastModified = File.GetCreationTime(imagePath);
+
+        ImageInfoThisUserControlBox = new ImageInfo()
+        {
+            FilePath = imagePath
+        };
+
+        SelectedEditVersion = EditVersionsCombobox?[0];
+        ImageNameWithoutExtension = ImageInfoThisUserControlBox.ImageNameWithoutExtension;
+
+        ObservableCollection<string> editOptions
+            = Helper.PopulateEditVersionsComboBox.PopulateFromFile(ImageInfoThisUserControlBox);
+        EditVersionsCombobox = editOptions;
+    }
+
+    
+    
     #region OnChnage Event for Observable Properties
 
     // this is only triggered when the textbox looses focus, don't want to rename after every character change
@@ -116,26 +139,6 @@ public partial class UserControlBoxViewModel : ViewModelBase
     }
 
     #endregion
-
-
-    public void LoadImageIntoUserControlBox(string imagePath)
-    {
-        ImagePath = imagePath;
-        SelectedImage = new Bitmap(imagePath);
-        ImageLastModified = File.GetCreationTime(imagePath);
-
-        ImageInfoThisUserControlBox = new ImageInfo()
-        {
-            FilePath = imagePath
-        };
-
-        SelectedEditVersion = "Original";
-        ImageNameWithoutExtension = ImageInfoThisUserControlBox.ImageNameWithoutExtension;
-
-        ObservableCollection<string> editOptions
-            = Helper.PopulateEditVersionsComboBox.PopulateFromFile(ImageInfoThisUserControlBox);
-        EditVersionsCombobox = editOptions;
-    }
 
     [RelayCommand]
     public void ViewCommand()
@@ -279,7 +282,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
         // Decided to keep the last modified date using the original
         // , to avoid re-shuffling the tile order after edits
         // ImageLastModified = DateTime.Now; 
-        
+
         LoggingWithSerilog.Logger($"Re-Loaded Edited Image {Path.GetFileName(destinationPath)}");
 
         // await MessageBoxManager
@@ -317,7 +320,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
         if (userControlBoxViewModels == null || string.IsNullOrEmpty(ImagePath))
             return;
-
+        
         Process.Start(new ProcessStartInfo
         {
             FileName = "gio",
@@ -328,20 +331,50 @@ public partial class UserControlBoxViewModel : ViewModelBase
             },
             UseShellExecute = false
         });
+        
 
-        string containingFolder = Path.GetFileName(Path.GetDirectoryName(ImagePath) ?? string.Empty);
+        if (SelectedEditVersion == null) return;
 
-        // Check if it's an edit, don't remove then whole user control
-        if (containingFolder == ImageInfo.PicPadEditedImagesFolderName)
+
+        if (SelectedEditVersion == "Original")   // Delete all edits too
         {
-            string editDropDownToRemove = Path.GetFileNameWithoutExtension(ImagePath).Split('_').Last();
-            
-            SelectedEditVersion = "Original"; // Switch away from the edited version we're removing
-            EditVersionsCombobox?.Remove(editDropDownToRemove);
+            EditVersionsCombobox?.Remove(SelectedEditVersion); // Removes Original as option
+          
+            // Deletes all the related edit files
+            if (EditVersionsCombobox != null)
+                foreach (var cb in EditVersionsCombobox)
+                {
+                    if (ImageInfoThisUserControlBox?.ContainingFolderPath != null)
+                    {
+                        
+                        string extension = Path.GetExtension(ImagePath);
+
+                        string editToDelete = Path.Combine(ImageInfoThisUserControlBox.ContainingFolderPath
+                            ,ImageInfo.PicPadEditedImagesFolderName
+                            , $"{ImageInfoThisUserControlBox.ImageNameWithoutExtension}_{cb}{extension}");
+
+                        Process.Start(new ProcessStartInfo
+                        {
+                            FileName = "gio",
+                            ArgumentList =
+                            {
+                                "trash",
+                                editToDelete
+                            },
+                            UseShellExecute = false
+                        });
+                    }
+                }
+
+            // Remove  the instance of the User Control when the original is deleted
+            userControlBoxViewModels.Remove(this);
             return;
         }
+        
 
-        userControlBoxViewModels.Remove(this);
+        EditVersionsCombobox?.Remove(SelectedEditVersion); // remove edit version only from the dropdown
+        SelectedEditVersion = EditVersionsCombobox?[0]; // Switch to the first combobox item, which should be the original
+        
     }
 
     private async Task EditWithPintaAsync(string pathToEditableImage, bool forceClose = false)
