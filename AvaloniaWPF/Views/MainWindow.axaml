@@ -228,9 +228,9 @@
                 <StackPanel Orientation="Vertical">
                     </StackPanel>
 
-                <Slider Width="80" IsSnapToTickEnabled="True"
+                <Slider Width="200" IsSnapToTickEnabled="True"
                         TickFrequency="1"
-                        Value="{Binding ItemsPerRow, FallbackValue=3}"
+                        Value="{Binding ItemsPerRow}"
                         Minimum="1"
                         Maximum="10">
                 </Slider>

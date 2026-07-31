@@ -35,7 +35,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty] private ObservableCollection<WorkSpaceComboBox>? workSpaceCombobox = new();
 
-    [ObservableProperty] private int itemsPerRow = 3;
+    [ObservableProperty] private int itemsPerRow = 2;
 
     private readonly NewScreenshotWatcher? _screenshotWatcher; // keeps it alive at runtime
 
@@ -198,6 +198,11 @@ public partial class MainWindowViewModel : ViewModelBase
 
     #region OnChange Methods
 
+    partial void OnItemsPerRowChanged(int value)
+    {
+        ScheduleSave();
+    }
+
     partial void OnWindowWidthChanged(double value)
     {
         ScheduleSave();
@@ -229,6 +234,7 @@ public partial class MainWindowViewModel : ViewModelBase
         // ensures JsonConfigCached is in sync with the UI observable object changes
         JsonConfigCached.WorkSpaces = WorkSpaceCombobox;
         JsonConfigCached.SelectedWorkSpace = SelectedWorkSpace;
+        JsonConfigCached.ItemsPerRow = ItemsPerRow;
 
         Window? owner = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)
             ?.MainWindow;
@@ -267,6 +273,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         WindowWidth = jsonConfig.WindowResolution?.WindowWidth ?? 980;
         WindowHeight = jsonConfig.WindowResolution?.WindowHeight ?? 800;
+        ItemsPerRow =  jsonConfig.ItemsPerRow;
 
         return jsonConfig;
     }
