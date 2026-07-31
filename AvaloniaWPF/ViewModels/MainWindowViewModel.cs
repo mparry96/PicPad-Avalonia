@@ -78,8 +78,7 @@ public partial class MainWindowViewModel : ViewModelBase
             ?.MainWindow;
         if (owner != null)
             await configWorkSpaceWindow.ShowDialog(owner);
-
-
+        
         if (SelectedWorkSpace != null)
             LoadImagesFromPath(SelectedWorkSpace.DirectoryPath); // Load images from the new path
         SaveConfigFromGui();
@@ -178,7 +177,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 imgBoxUc.LoadImageIntoUserControlBox(imgInfo.FilePath);
                 
                 
-                ImageBoxUserControlList?.Add(imgBoxUc);
+                ImageBoxUserControlList?.Insert(0,imgBoxUc);
             }
         }
 

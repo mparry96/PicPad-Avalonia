@@ -61,10 +61,9 @@ public partial class UserControlBoxViewModel : ViewModelBase
         SaveButtonVisible = false;
         CopyButtonVisible = false;
     }
-    
 
     #endregion
-    
+
     #region OnChnage Event for Observable Properties
 
     // this is only triggered when the textbox looses focus, don't want to rename after every character change
@@ -124,7 +123,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
         ImagePath = imagePath;
         SelectedImage = new Bitmap(imagePath);
         ImageLastModified = File.GetCreationTime(imagePath);
-            
+
         ImageInfoThisUserControlBox = new ImageInfo()
         {
             FilePath = imagePath
@@ -138,20 +137,78 @@ public partial class UserControlBoxViewModel : ViewModelBase
         EditVersionsCombobox = editOptions;
     }
 
-
     [RelayCommand]
     public void ViewCommand()
     {
         if (string.IsNullOrWhiteSpace(ImagePath) || !File.Exists(ImagePath))
             return;
 
-        EditWindow ew = new EditWindow();
+        var bitmap = new Bitmap(ImagePath);
 
-        (ew.DataContext as EditWindowViewModel)?.BitmapToEdit = new Bitmap(ImagePath);
+        var ew = new EditWindow();
 
+        if (ew.DataContext is EditWindowViewModel vm)
+            vm.BitmapToEdit = bitmap;
 
-        ew.Show();
+        // Get the main window (the owner)
+        var owner = Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop
+            ? desktop.MainWindow
+            : null;
+
+        if (owner != null)
+        {
+            var screen = ew.Screens.ScreenFromWindow(owner) ?? ew.Screens.Primary;
+            if (screen != null)
+            {
+                var workingArea = screen.WorkingArea;
+
+                const double horizontalChrome = 40;
+                const double verticalChrome = 120;
+
+                ew.Width = Math.Min(bitmap.Size.Width + horizontalChrome,
+                    workingArea.Width * 0.9);
+
+                ew.Height = Math.Min(bitmap.Size.Height + verticalChrome,
+                    workingArea.Height * 0.9);
+            }
+
+            ew.Show(owner);
+            return;
+        }
+        else
+        {
+            // Fallback if no owner exists
+            var screen = ew.Screens.Primary;
+            if (screen != null)
+            {
+                var workingArea = screen.WorkingArea;
+
+                const double horizontalChrome = 40;
+                const double verticalChrome = 120;
+
+                ew.Width = Math.Min(bitmap.Size.Width + horizontalChrome,
+                    workingArea.Width * 0.9);
+
+                ew.Height = Math.Min(bitmap.Size.Height + verticalChrome,
+                    workingArea.Height * 0.9);
+            }
+
+            ew.Show();
+        }
     }
+
+    // [RelayCommand]
+    // public void ViewCommand()
+    // {
+    //     if (string.IsNullOrWhiteSpace(ImagePath) || !File.Exists(ImagePath))
+    //         return;
+    //
+    //     EditWindow ew = new EditWindow();
+    //
+    //     (ew.DataContext as EditWindowViewModel)?.BitmapToEdit = new Bitmap(ImagePath);
+    //
+    //     ew.Show();
+    // }
 
     private const string EditFolderName = ".PicPad Edited Images";
 
@@ -222,12 +279,14 @@ public partial class UserControlBoxViewModel : ViewModelBase
         // Decided to keep the last modified date using the original
         // , to avoid re-shuffling the tile order after edits
         // ImageLastModified = DateTime.Now; 
+        
+        LoggingWithSerilog.Logger($"Re-Loaded Edited Image {Path.GetFileName(destinationPath)}");
 
-        await MessageBoxManager
-            .GetMessageBoxStandard(
-                "PicPad",
-                $"Re-Loaded Edited Image {Path.GetFileName(destinationPath)}")
-            .ShowWindowDialogAsync(owner);
+        // await MessageBoxManager
+        //     .GetMessageBoxStandard(
+        //         "PicPad",
+        //         $"Re-Loaded Edited Image {Path.GetFileName(destinationPath)}")
+        //     .ShowWindowDialogAsync(owner);
     }
 
     [RelayCommand]
@@ -269,6 +328,18 @@ public partial class UserControlBoxViewModel : ViewModelBase
             },
             UseShellExecute = false
         });
+
+        string containingFolder = Path.GetFileName(Path.GetDirectoryName(ImagePath) ?? string.Empty);
+
+        // Check if it's an edit, don't remove then whole user control
+        if (containingFolder == ImageInfo.PicPadEditedImagesFolderName)
+        {
+            string editDropDownToRemove = Path.GetFileNameWithoutExtension(ImagePath).Split('_').Last();
+            
+            SelectedEditVersion = "Original"; // Switch away from the edited version we're removing
+            EditVersionsCombobox?.Remove(editDropDownToRemove);
+            return;
+        }
 
         userControlBoxViewModels.Remove(this);
     }
