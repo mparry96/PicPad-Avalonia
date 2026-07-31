@@ -44,7 +44,7 @@
                           RowDefinitions="58">
 
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="30">
-                            
+
                             <!-- New Snip Button-->
                             <Button Width="160"
                                     Classes="newButton"
@@ -64,7 +64,7 @@
                                     </Image>
                                 </StackPanel>
                             </Button>
-                            
+
                             <!-- Paste From Clipboard Button-->
                             <Button Width="160"
                                     Classes="newButton"
@@ -101,8 +101,8 @@
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
-                            
-                            
+
+
                             <!--Add Workspace Button-->
                             <Button Width="110"
                                     Command="{Binding AddWorkspaceCommand}"
@@ -137,61 +137,68 @@
 
             <!--Main Grid of Images/UserControls-->
             <!--this red boarder can have a thickness assigned to see area to visually debug-->
-            <Border BorderBrush="#FF1A1A1A"
-                    BorderThickness="10"
-                    CornerRadius="4"
-                    Margin="10,0,10,0"
-                    Padding="5"
-                    Background="#FF1A1A1A"
-                    Grid.Row="1"
-                    Grid.Column="0">
+            <Border
+                BorderBrush="#FF1A1A1A"
+                BorderThickness="10"
+                CornerRadius="4"
+                Margin="10,0,10,0"
+                Padding="5"
+                Background="#FF1A1A1A"
+                Grid.Row="1"
+                Grid.Column="0">
+
+                <Grid>
+                    <TextBlock Foreground="White"
+                               IsVisible="{Binding ShowIntroMessage}"
+                               FontSize="20"
+                               VerticalAlignment="Center" HorizontalAlignment="Center">
+
+                        Welcome to PicPad!
+                        <LineBreak />
+                        <LineBreak />
+                        -This program is a screenshot and image manager.
+                        <LineBreak />
+                        <LineBreak />
+                        -Start by adding a workspace via the above "+" button.
+                        <LineBreak />
+                        <LineBreak />
+                        -Each workspace represents a folder on your disk where images are stored.
 
 
-                <!--ImageBoxUserControlList in a wrap-panel , in a scroll viewer-->
-                <ScrollViewer Grid.Row="1" x:Name="MyScrollViewer"
-                              VerticalScrollBarVisibility="Visible"
-                              AllowAutoHide="False"
-                              HorizontalScrollBarVisibility="Disabled">
+                    </TextBlock>
 
 
-                    <ItemsControl ItemsSource="{Binding ImageBoxUserControlList}" 
-                                  Margin="10,10,24,20"> <!--Margin bottom is for Small space after scrolling to end -->
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Columns="{Binding ItemsPerRow}"
-                                             VerticalAlignment="Top"
-                                             ColumnSpacing="24"
-                                             RowSpacing="20" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
+                    <!--ImageBoxUserControlList in a wrap-panel , in a scroll viewer-->
+                    <ScrollViewer x:Name="MyScrollViewer"
+                                  VerticalScrollBarVisibility="Visible"
+                                  AllowAutoHide="False"
+                                  HorizontalScrollBarVisibility="Disabled">
 
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
+
+                        <ItemsControl ItemsSource="{Binding ImageBoxUserControlList}"
+                                      Margin="10,10,24,20"> <!--Margin bottom is for Small space after scrolling to end -->
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="{Binding ItemsPerRow}"
+                                                 VerticalAlignment="Top"
+                                                 ColumnSpacing="24"
+                                                 RowSpacing="20" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
                                     <views:UserControlBox />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
 
-                </ScrollViewer>
+                    </ScrollViewer>
+
+                </Grid>
 
             </Border>
-
-
-            <!-- ~1~User Control Box Size Combobox@1@ -->
-            <!-- <ComboBox  Grid.Row="2"    -->
-            <!--            HorizontalAlignment="Right" -->
-            <!--            VerticalAlignment="Stretch"     -->
-            <!--            MinWidth="400"    -->
-            <!--            FontSize="20" -->
-            <!--            ItemsSource="{Binding BoxSizeCombobox}" -->
-            <!--            SelectedItem="{Binding SelectedBoxSize}"> -->
-            <!--     <ComboBox.ItemTemplate> -->
-            <!--         <DataTemplate> -->
-            <!--             <TextBlock Text="{Binding DisplayName}" /> -->
-            <!--         </DataTemplate> -->
-            <!--     </ComboBox.ItemTemplate> -->
-            <!-- </ComboBox> -->
 
             <!--Rows Per Line Slider-->
             <StackPanel Grid.Row="2" HorizontalAlignment="Right"
@@ -203,9 +210,9 @@
                            Foreground="White">
                     Images Per Row
                 </TextBlock>
-                
+
                 <StackPanel Orientation="Vertical">
-                    </StackPanel>
+                </StackPanel>
 
                 <Slider Width="200" IsSnapToTickEnabled="True"
                         TickFrequency="1"
@@ -213,7 +220,7 @@
                         Minimum="1"
                         Maximum="10">
                 </Slider>
-                
+
                 <TextBlock Text="{Binding ItemsPerRow}"
                            Margin="15,0,0,0"
                            Width="20"

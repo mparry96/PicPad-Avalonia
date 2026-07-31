@@ -30,6 +30,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty] private ObservableCollection<UserControlBoxViewModel>? imageBoxUserControlList;
 
+    [ObservableProperty] private bool showIntroMessage = false;
 
     [ObservableProperty] private WorkSpaceComboBox? selectedWorkSpace;
 
@@ -53,6 +54,11 @@ public partial class MainWindowViewModel : ViewModelBase
 
         // Load Config to the MainWindow visuals
         JsonConfigCached = LoadConfigForGui();
+
+        if (JsonConfigCached.WorkSpaces is { Count: 0 })
+        {
+            ShowIntroMessage = true;
+        }
 
 
         if (!string.IsNullOrEmpty(JsonConfigCached.SelectedWorkSpace?.DirectoryPath))
@@ -197,6 +203,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
 
     #region OnChange Methods
+    
 
     partial void OnItemsPerRowChanged(int value)
     {
@@ -217,6 +224,8 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         SaveConfigFromGui();
 
+        ShowIntroMessage = false;
+        
         if (!string.IsNullOrEmpty(SelectedWorkSpace?.DirectoryPath))
         {
             // Load Images into the MainWindow's User Controls
