@@ -13,8 +13,7 @@ public sealed class NewScreenshotWatcher : IDisposable
 
     private FileSystemWatcher? _watcher;
     private readonly ConcurrentDictionary<string, byte> _processing = new();
-
-    private const string ScreenshotsPath = "/home/mparry/Pictures/Screenshots/";
+    
 
     public NewScreenshotWatcher(MainWindowViewModel mainWindowViewModel)
     {
@@ -25,10 +24,13 @@ public sealed class NewScreenshotWatcher : IDisposable
     {
         if (_watcher != null)
             return;
+        
+        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        string screenshotsPath = Path.Combine(home, "Pictures", "Screenshots");
 
-        Directory.CreateDirectory(ScreenshotsPath);
+        Directory.CreateDirectory(screenshotsPath);
 
-        _watcher = new FileSystemWatcher(ScreenshotsPath)
+        _watcher = new FileSystemWatcher(screenshotsPath)
         {
             IncludeSubdirectories = false,
             NotifyFilter = NotifyFilters.FileName |

@@ -117,9 +117,9 @@ public partial class UserControlBoxViewModel : ViewModelBase
             foreach (var cb in EditVersionsCombobox)
             {
                 if (cb == "Original") continue;
-                
+
                 if (ImageInfoThisUserControlBox?.ContainingFolderPath == null) continue;
-                
+
                 string extension = Path.GetExtension(ImagePath);
 
                 string oldPathEdit = Path.Combine(ImageInfoThisUserControlBox.ContainingFolderPath
@@ -290,8 +290,54 @@ public partial class UserControlBoxViewModel : ViewModelBase
             File.Copy(ImagePath, destinationPath, overwrite: false);
         }
 
+        for (int i = 0; i < 5; i++)
+        {
+            if (File.Exists(destinationPath)) continue;
+            LoggingWithSerilog.Logger($"Awaiting creation of {destinationPath}");
+            await Task.Delay(200);
+        }
 
-        await EditWithPintaAsync(destinationPath); // Runs the Pinta Flatpak
+        if (!File.Exists(destinationPath))
+        {
+            string errorMessage = $"Could not find editable image to open at {destinationPath}";
+            LoggingWithSerilog.Logger(errorMessage);
+            throw new Exception(errorMessage);
+        }
+
+        // Pinta flatpak doesn't have permissions for all paths, so use a temp path, then copy back
+        // Copy to a Flatpak-accessible temp location while preserving filename
+        string pintaTempFolder = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
+            "PicPadTemp");
+
+        Directory.CreateDirectory(pintaTempFolder);
+
+        string pintaTempPath = Path.Combine(
+            pintaTempFolder,
+            Path.GetFileName(destinationPath));
+
+        // Ensure we're working with a fresh copy
+        File.Move(destinationPath, pintaTempPath, overwrite: true);
+
+        // Open the temp copy in Pinta
+        await EditWithPintaAsync(pintaTempPath);
+
+        // Copy the edited image back to its original location
+        if (File.Exists(pintaTempPath))
+        {
+            File.Move(pintaTempPath, destinationPath, overwrite: true);
+
+            // Optional cleanup
+            try
+            {
+                File.Delete(pintaTempPath);
+            }
+            catch
+            {
+                // Ignore cleanup failures
+            }
+        }
+        
 
         if (ImageInfoThisUserControlBox != null)
         {
