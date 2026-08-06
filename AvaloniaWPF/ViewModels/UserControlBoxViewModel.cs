@@ -178,9 +178,9 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
         var bitmap = new Bitmap(ImagePath);
 
-        var ew = new EditWindow();
+        var ew = new ImageViewerWindow();
 
-        if (ew.DataContext is EditWindowViewModel vm)
+        if (ew.DataContext is ImageViewerWindowViewModel vm)
             vm.BitmapToEdit = bitmap;
 
         // Get the main window (the owner)

@@ -4,15 +4,15 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewModels="clr-namespace:AvaloniaWPF.ViewModels"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
-        x:Class="AvaloniaWPF.Views.EditWindow"
-        x:DataType="viewModels:EditWindowViewModel"
+        x:Class="AvaloniaWPF.Views.ImageViewerWindow"
+        x:DataType="viewModels:ImageViewerWindowViewModel"
         WindowStartupLocation="CenterOwner"
         Background="#FF252525"
         Title="Image Viewer">
 
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE-->
-        <viewModels:EditWindowViewModel />
+        <viewModels:ImageViewerWindowViewModel />
     </Design.DataContext>
 
     <Grid RowDefinitions="Auto,*,Auto"
