@@ -3,7 +3,9 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewModels="clr-namespace:AvaloniaWPF.ViewModels"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+        mc:Ignorable="d"
+        d:DesignWidth="600"
+        d:DesignHeight="500"
         x:Class="AvaloniaWPF.Views.ImageViewerWindow"
         x:DataType="viewModels:ImageViewerWindowViewModel"
         WindowStartupLocation="CenterOwner"
@@ -22,7 +24,7 @@
             <DockPanel>
 
                 <!-- Top Menu -->
-                <Menu DockPanel.Dock="Top" BorderBrush="Black" 
+                <Menu DockPanel.Dock="Top" BorderBrush="Black"
                       BorderThickness="0,0,0,1">
                     <Menu.Styles>
 
@@ -38,19 +40,19 @@
 
                     </Menu.Styles>
 
-                    <MenuItem Header="_File" Foreground="White" >
-                        <MenuItem Header="Save _To File" 
+                    <MenuItem Header="_File" Foreground="White">
+                        <MenuItem Header="Save _To File"
                                   Command="{Binding SaveToFileCommand}"
-                                  CommandParameter="{Binding $parent[Window]}"/>
+                                  CommandParameter="{Binding $parent[Window]}" />
                     </MenuItem>
-                    
+
                     <!-- <MenuItem Header="_Edit" Foreground="White"> -->
                     <!--     <MenuItem Header="_Undo" /> -->
                     <!-- </MenuItem> -->
                 </Menu>
             </DockPanel>
         </Grid>
-        
+
         <!-- -->
         <!-- ~1~Buttons Bar along the left side@1@ -->
         <!-- <Viewbox Grid.Column="0" Grid.Row="1"> -->
@@ -125,40 +127,35 @@
         <!-- </Viewbox> -->
 
 
-        <!--Main Image Content -->
-        <Border Grid.Column="0" Grid.Row="1"
+        <!--Main Image Content-->
+        <Border Grid.Column="0"
+                Grid.Row="1"
                 Background="Black"
                 BorderBrush="Black"
-                
-                BorderThickness="{Binding ZoomSlider}"> <!--border thickness controls zoom/margin-->
-         <Grid>
-             <!--Image, which needs to be first, to be the bottom layer-->
-             <Viewbox>
-                 <Image x:Name="SingleImageBox"
-                        RenderOptions.BitmapInterpolationMode="HighQuality"
-                        Source="{Binding BitmapToEdit}">
-                     <Image.RenderTransform>
-                         <ScaleTransform
-                             ScaleX="{Binding ZoomSlider}"
-                             ScaleY="{Binding ZoomSlider}" />
-                     </Image.RenderTransform>
-                 </Image>
-             </Viewbox>
+                BorderThickness="0">
 
-             <ItemsControl>
-                 <ItemsControl.ItemsPanel>
-                     <ItemsPanelTemplate>
-                         <Canvas
-                             ClipToBounds="True"
-                             Background="Transparent" />
-                     </ItemsPanelTemplate>
-                 </ItemsControl.ItemsPanel>
-             </ItemsControl>
-             
-             
-         </Grid>
+            <ScrollViewer x:Name="ImageScrollViewer"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto">
+
+
+                <Canvas PointerWheelChanged="ImageScrollViewer_OnPointerWheelChanged"
+                        Width="{Binding ZoomedImageWidth}"
+                        Height="{Binding ZoomedImageHeight}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Background="Black">
+    
+                    <Image x:Name="SingleImageBox"
+                           Width="{Binding ZoomedImageWidth}"
+                           Height="{Binding ZoomedImageHeight}"
+                           Source="{Binding BitmapToEdit}"
+                           Stretch="Fill"
+                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+
+                </Canvas>
+            </ScrollViewer>
         </Border>
-
 
         <!--Size Slider on bottom right-->
         <StackPanel Orientation="Horizontal"
@@ -167,21 +164,6 @@
                     Margin="0,0,60,0"
                     Grid.Row="2">
 
-            <!-- ~1~Brush Size Slider@1@ -->
-            <!-- <StackPanel Orientation="Horizontal" Spacing="10"> -->
-            <!--     <TextBlock FontSize="14" -->
-            <!--                VerticalAlignment="Center" -->
-            <!--                Foreground="White"> -->
-            <!--         Brush Size -->
-            <!--     </TextBlock> -->
-            <!--     <Slider Width="80" IsSnapToTickEnabled="True" -->
-            <!--             TickFrequency="5" -->
-            <!--             VerticalAlignment="Center" -->
-            <!--             Minimum="0"> -->
-            <!--     </Slider> -->
-            <!-- </StackPanel> -->
-
-
             <!--Zoom Slider-->
             <StackPanel Orientation="Horizontal" Spacing="10">
                 <TextBlock FontSize="14"
@@ -189,13 +171,13 @@
                            Foreground="White">
                     Zoom
                 </TextBlock>
-                <Slider Width="80" IsSnapToTickEnabled="True"
+                <Slider Width="120"
+                        IsSnapToTickEnabled="False"
                         TickFrequency="0.1"
                         Value="{Binding ZoomSlider}"
                         VerticalAlignment="Center"
-                        Minimum="0.3"
-                        Maximum="2">
-                </Slider>
+                        Minimum="0.05"
+                        Maximum="10" />
             </StackPanel>
 
         </StackPanel>

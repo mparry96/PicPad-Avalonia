@@ -1,34 +1,63 @@
 using System.IO;
 using System.Threading.Tasks;
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
-
-namespace AvaloniaWPF.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+namespace AvaloniaWPF.ViewModels;
+
 public partial class ImageViewerWindowViewModel : ViewModelBase
 {
-    [ObservableProperty] public Bitmap? bitmapToEdit;
+    [ObservableProperty]
+    private Bitmap? bitmapToEdit;
 
-    [ObservableProperty] public double zoomSlider = 1.0; // 100% zoom default
+    [ObservableProperty]
+    private double zoomSlider = 1.0;
+
+    [ObservableProperty]
+    private double zoomedImageWidth;
+
+    [ObservableProperty]
+    private double zoomedImageHeight;
 
     public ImageViewerWindowViewModel()
     {
+       // BitmapToEdit = new Bitmap("/home/mparry/Pictures/Home/example.png");
+       
     }
 
+    partial void OnBitmapToEditChanged(Bitmap? value)
+    {
+        UpdateZoomedImageSize();
+    }
 
+    partial void OnZoomSliderChanged(double value)
+    {
+        UpdateZoomedImageSize();
+    }
+
+    private void UpdateZoomedImageSize()
+    {
+        if (BitmapToEdit == null)
+        {
+            ZoomedImageWidth = 0;
+            ZoomedImageHeight = 0;
+            return;
+        }
+
+        ZoomedImageWidth = BitmapToEdit.PixelSize.Width * ZoomSlider;
+        ZoomedImageHeight = BitmapToEdit.PixelSize.Height * ZoomSlider;
+    }
 
     [RelayCommand]
-    public async Task SaveToFileCommand(Window owner) // CommandParameter in the axaml passes EditWindow view to the ViewModel
+    public async Task SaveToFileCommand(Window owner)
     {
         if (BitmapToEdit == null)
             return;
 
-        var file = await owner!.StorageProvider.SaveFilePickerAsync(
+        var file = await owner.StorageProvider.SaveFilePickerAsync(
             new FilePickerSaveOptions
             {
                 Title = "Save Image",
@@ -44,10 +73,9 @@ public partial class ImageViewerWindowViewModel : ViewModelBase
             });
 
         if (file == null)
-            return; // user cancelled
+            return;
 
         await using var stream = await file.OpenWriteAsync();
         BitmapToEdit.Save(stream);
     }
-
 }
