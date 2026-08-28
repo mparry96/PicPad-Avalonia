@@ -31,7 +31,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private ObservableCollection<UserControlBoxViewModel>? imageBoxUserControlList;
 
     [ObservableProperty] private bool showIntroMessage = false;
-    
+
     [ObservableProperty] private bool leftButtonsEnabled = false;
 
     [ObservableProperty] private WorkSpaceComboBox? selectedWorkSpace;
@@ -66,7 +66,6 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             LeftButtonsEnabled = false;
         }
-        
 
 
         if (!string.IsNullOrEmpty(JsonConfigCached.SelectedWorkSpace?.DirectoryPath))
@@ -143,7 +142,14 @@ public partial class MainWindowViewModel : ViewModelBase
     public async Task SnipCommand()
     {
         var desktop = (IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!;
-        desktop.MainWindow?.Hide();
+
+        bool alreadyMinimized = false || desktop.MainWindow?.WindowState == WindowState.Minimized;
+
+        if (!alreadyMinimized)
+        {
+            desktop.MainWindow?.Hide();
+        }
+    
 
         await Task.Delay(200);
 
@@ -152,7 +158,11 @@ public partial class MainWindowViewModel : ViewModelBase
         await KeySimulator.StartYdotooldService(); // essentially just terminal command "ydotoold &"
         await KeySimulator.PrintScreenKey();
 
-        desktop.MainWindow?.Show();
+
+        if (!alreadyMinimized) // Don't show the window if already hidden when snip is taken (via tray or keyboard shortcut)
+        {
+            desktop.MainWindow?.Show();
+        }
 
         // FYI, this would be the propper way to get a full screenshot for wayland, which then needs cropping to size 
         // await ScreenCapture.FullyScrenShotCapture("/home/mparry/Active Code/FullScreenshot.png");
@@ -211,7 +221,6 @@ public partial class MainWindowViewModel : ViewModelBase
 
 
     #region OnChange Methods
-    
 
     partial void OnItemsPerRowChanged(int value)
     {
@@ -233,10 +242,10 @@ public partial class MainWindowViewModel : ViewModelBase
         SaveConfigFromGui();
 
         ShowIntroMessage = false;
-        
+
         LeftButtonsEnabled = value != null;
 
-        
+
         if (!string.IsNullOrEmpty(SelectedWorkSpace?.DirectoryPath))
         {
             // Load Images into the MainWindow's User Controls
@@ -293,7 +302,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         WindowWidth = jsonConfig.WindowResolution?.WindowWidth ?? 980;
         WindowHeight = jsonConfig.WindowResolution?.WindowHeight ?? 800;
-        ItemsPerRow =  jsonConfig.ItemsPerRow;
+        ItemsPerRow = jsonConfig.ItemsPerRow;
 
         return jsonConfig;
     }
