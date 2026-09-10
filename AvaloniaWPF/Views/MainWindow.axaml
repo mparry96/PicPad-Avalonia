@@ -9,7 +9,7 @@
         x:DataType="vm:MainWindowViewModel"
         WindowStartupLocation="CenterScreen"
         Icon="/Assets/avalonia-logo.ico"
-        MinWidth="440"
+        MinWidth="480"
         MinHeight="460"
         Width="{Binding WindowWidth, FallbackValue=980 , Mode=TwoWay}"
         Height="{Binding WindowHeight, FallbackValue=800 , Mode=TwoWay}"
@@ -21,11 +21,10 @@
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainWindowViewModel />
     </Design.DataContext>
-    
-    
+
 
     <Grid HorizontalAlignment="Stretch">
-        
+
         <Grid
             Margin="10" ColumnDefinitions="*" RowDefinitions="auto,*,Auto">
 
@@ -37,106 +36,88 @@
                 Background="#FF1A1A1A"
                 BorderThickness="5"
                 CornerRadius="4">
+                
+                    <Grid Margin="12"
+                          Height="36"
+                          ColumnDefinitions="Auto,Auto,*,Auto,Auto"
+                          RowDefinitions="*">
 
-                <Viewbox VerticalAlignment="Stretch" Height="58">
-
-                    <Grid HorizontalAlignment="Stretch"
-                          Margin="20"
-                          ColumnSpacing="160"
-                          ColumnDefinitions="Auto,Auto"
-                          RowDefinitions="58">
-
-                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="30">
-
-                            <!-- New Snip Button-->
-                            <Button Width="160"
-                                    IsEnabled="{Binding LeftButtonsEnabled}"
-                                    Classes="newButton"
-                                    ToolTip.Tip="Capture Screenshot"
-                                    Command="{Binding SnipCommand}"
-                                    Background="Aqua">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Foreground="Black"
-                                               FontSize="20"
-                                               FontWeight="Bold"
-                                               VerticalAlignment="Center">
-                                        Snip
-                                    </TextBlock>
-                                    <Image Source="/Views/Resources/MainWindowIcon/scissors.png"
-                                           Margin="8"
-                                           RenderOptions.BitmapInterpolationMode="HighQuality">
-                                    </Image>
-                                </StackPanel>
-                            </Button>
-
-                            <!-- Paste From Clipboard Button-->
-                            <Button Width="160"
-                                    IsEnabled="{Binding LeftButtonsEnabled}"
-                                    Classes="newButton"
-                                    ToolTip.Tip="Paste From Clipboard"
-                                    Command="{Binding PasteCommand}"
-                                    Background="Aqua">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Foreground="Black"
-                                               FontSize="20"
-                                               FontWeight="Bold"
-                                               VerticalAlignment="Center">
-                                        Paste
-                                    </TextBlock>
-                                    <Image Source="/Views/Resources/MainWindowIcon/add.png"
-                                           Margin="8"
-                                           RenderOptions.BitmapInterpolationMode="HighQuality">
-                                    </Image>
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
+                        <!-- New Snip Button-->
+                        <Button Grid.Column="0" IsEnabled="{Binding LeftButtonsEnabled}"
+                                Classes="newButton"
+                                VerticalAlignment="Stretch"
+                                HorizontalAlignment="Stretch"
+                                ToolTip.Tip="Capture Screenshot"
+                                Command="{Binding SnipCommand}"
+                                Background="Aqua">
+                            <Image Source="/Views/Resources/MainWindowIcon/scissors.png"
+                                   Margin="6"
+                                   RenderOptions.BitmapInterpolationMode="HighQuality">
+                            </Image>
+                        </Button>
 
 
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
-                            <!--Workspace Combobox-->
-                            <!--User Control Box Size Combobox-->
-                            <ComboBox VerticalAlignment="Stretch"
-                                      MinWidth="600"
-                                      FontSize="20"
-                                      ItemsSource="{Binding WorkSpaceCombobox}"
-                                      SelectedItem="{Binding SelectedWorkSpace}">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding DisplayName}" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
+                        <!-- Paste From Clipboard Button-->
+                        <Button Grid.Column="1" IsEnabled="{Binding LeftButtonsEnabled}"
+                                Classes="newButton"
+                                ToolTip.Tip="Paste From Clipboard"
+                                Command="{Binding PasteCommand}"
+                                Background="Aqua">
+                            <Image Source="/Views/Resources/MainWindowIcon/add.png"
+                                   Margin="6"
+                                   RenderOptions.BitmapInterpolationMode="HighQuality">
+                            </Image>
+                        </Button>
 
 
-                            <!--Add Workspace Button-->
-                            <Button Width="110"
-                                    Command="{Binding AddWorkspaceCommand}"
-                                    Classes="newButton"
-                                    Background="Aqua"
-                                    ToolTip.Tip="Add Workspace">
-                                <Image Source="/Views/Resources/MainWindowIcon/plus-thick.png"
-                                       Margin="8"
-                                       RenderOptions.BitmapInterpolationMode="HighQuality">
-                                </Image>
-                            </Button>
+                        <!--Workspace Combobox-->
+                        <!--User Control Box Size Combobox-->
+                        <ComboBox Grid.Column="2"
+                                  Height="40"
+                                  MinWidth="140"
+                                  MaxWidth="700"
+                                  Margin="20,0,0,0"
+                                  VerticalAlignment="Center"
+                                  HorizontalAlignment="Right"
+                                  FontSize="16"
+                                  ItemsSource="{Binding WorkSpaceCombobox}"
+                                  SelectedItem="{Binding SelectedWorkSpace}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding DisplayName}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
 
-                            <!--Configure Workspace Button-->
-                            <Button Width="110"
-                                    Command="{Binding ConfigureWorkspaceCommand}"
-                                    Classes="newButton"
-                                    Background="Aqua"
-                                    ToolTip.Tip="Configure Workspace">
-                                <Image Source="/Views/Resources/MainWindowIcon/WorkSpace.png"
-                                       Margin="8"
-                                       RenderOptions.BitmapInterpolationMode="HighQuality">
-                                </Image>
-                            </Button>
-                        </StackPanel>
+                        <!--Add Workspace Button-->
+                        <Button Grid.Column="3" Command="{Binding AddWorkspaceCommand}"
+                                Classes="newButton"
+                                Height="40"
+                                Background="Aqua"
+                                ToolTip.Tip="Add Workspace">
+                            <Image Source="/Views/Resources/MainWindowIcon/plus-thick.png"
+                                   Margin="6"
+                                   RenderOptions.BitmapInterpolationMode="HighQuality">
+                            </Image>
+                        </Button>
+
+
+                        <!--Configure Workspace Button-->
+                        <Button Grid.Column="4" Command="{Binding ConfigureWorkspaceCommand}"
+                                Classes="newButton"
+                                Margin="-6,0,0,0"
+                                Height="40"
+                                Background="Aqua"
+                                ToolTip.Tip="Configure Workspace">
+                            <Image Source="/Views/Resources/MainWindowIcon/WorkSpace.png"
+                                   Margin="6"
+                                   RenderOptions.BitmapInterpolationMode="HighQuality">
+                            </Image>
+                        </Button>
 
 
                     </Grid>
 
-                </Viewbox>
             </Border>
 
 
