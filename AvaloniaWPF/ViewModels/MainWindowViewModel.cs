@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -152,12 +153,21 @@ public partial class MainWindowViewModel : ViewModelBase
     
 
         await Task.Delay(200);
-
-        // Quick botch for now, simualte printscreen button
-        // The watcher picks up the new image
-        await KeySimulator.StartYdotooldService(); // essentially just terminal command "ydotoold &"
-        await KeySimulator.PrintScreenKey();
-
+        
+        // No longer using ydotoold to simulate key presses, this is better
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = "gdbus",
+            Arguments =
+                "call --session " +
+                "--dest org.freedesktop.portal.Desktop " +
+                "--object-path /org/freedesktop/portal/desktop " +
+                "--method org.freedesktop.portal.Screenshot.Screenshot " +
+                "'' " +
+                "\"{'interactive': <true>}\"",
+            UseShellExecute = false
+        });
+        
 
         if (!alreadyMinimized) // Don't show the window if already hidden when snip is taken (via tray or keyboard shortcut)
         {
