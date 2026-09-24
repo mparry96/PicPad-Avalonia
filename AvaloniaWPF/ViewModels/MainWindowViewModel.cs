@@ -40,6 +40,8 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private ObservableCollection<WorkSpaceComboBox>? workSpaceCombobox = new();
 
     [ObservableProperty] private int itemsPerRow = 2;
+    
+    [ObservableProperty] private int delayValue = 0;
 
     private readonly NewScreenshotWatcher? _screenshotWatcher; // keeps it alive at runtime
 
@@ -149,10 +151,13 @@ public partial class MainWindowViewModel : ViewModelBase
         if (!alreadyMinimized)
         {
             desktop.MainWindow?.Hide();
+            if (DelayValue < 1)
+            {
+                await Task.Delay(200); // Ensure window is actually hidden before taking screenshot
+            }
         }
-    
-
-        await Task.Delay(200);
+        
+        await Task.Delay(DelayValue * 1000); 
         
         // No longer using ydotoold to simulate key presses, this is better
         Process.Start(new ProcessStartInfo
