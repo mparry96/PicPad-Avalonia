@@ -319,25 +319,57 @@ public partial class UserControlBoxViewModel : ViewModelBase
         // Ensure we're working with a fresh copy
         File.Move(destinationPath, pintaTempPath, overwrite: true);
 
+        // Hash before editing, so we can compare after
+        byte[] hashBefore;
+        await using (FileStream stream = File.OpenRead(pintaTempPath))
+        {
+            hashBefore = await System.Security.Cryptography.SHA256.HashDataAsync(stream);
+        }
+
         // Open the temp copy in Pinta
         await EditWithPintaAsync(pintaTempPath);
 
+        if (!File.Exists(pintaTempPath))
+        {
+            throw new Exception(
+                $"Could not find image after editing at {pintaTempPath}");
+        }
+
+
+        // Hash after editing
+        byte[] hashAfter;
+
+        await using (FileStream stream = File.OpenRead(pintaTempPath))
+        {
+            hashAfter = await System.Security.Cryptography.SHA256.HashDataAsync(stream);
+        }
+
+        bool imageChanged = !hashBefore.SequenceEqual(hashAfter);
+
         // Copy the edited image back to its original location
-        if (File.Exists(pintaTempPath))
+        if (imageChanged)
         {
             File.Move(pintaTempPath, destinationPath, overwrite: true);
-
-            // Optional cleanup
-            try
-            {
-                File.Delete(pintaTempPath);
-            }
-            catch
-            {
-                // Ignore cleanup failures
-            }
         }
+
+        // Cleanup temp pinta path image
+        try
+        {
+            File.Delete(pintaTempPath);
+        }
+        catch
+        {
+            // ignored
+        } 
         
+        if(!imageChanged)
+        {
+            LoggingWithSerilog.Logger(
+                $"No changes detected - edit not created for {Path.GetFileName(ImagePath)}");
+            
+            return;
+        }
+
 
         if (ImageInfoThisUserControlBox != null)
         {
