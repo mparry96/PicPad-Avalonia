@@ -248,64 +248,79 @@ public partial class UserControlBoxViewModel : ViewModelBase
     [RelayCommand]
     public async Task EditCommand(Window owner)
     {
+        string currentDir = Path.GetDirectoryName(ImagePath)!;
+
         string editedImagesFolder = Path.Combine(
-            Path.GetDirectoryName(ImagePath)!,
+            currentDir,
             EditFolderName);
 
-        // If Editing an Edit, prevent the copying again
-        // Only doing the copy when editing the original, only that creates Edit1, Edit2 etc...
-        bool preventCopy = false;
-        string? currentDir = (Path.GetDirectoryName(ImagePath));
-        if (!string.IsNullOrEmpty(currentDir))
-        {
-            string? currentFolder = Path.GetFileName(Path.GetDirectoryName(ImagePath));
+        // Are we already editing an existing Edit1/Edit2/etc?
+        bool editingExistingEdit =
+            Path.GetFileName(currentDir) == EditFolderName;
 
-            if (currentFolder == EditFolderName)
-            {
-                editedImagesFolder = currentDir;
-                preventCopy = true;
-            }
+        string destinationPath;
+
+        if (editingExistingEdit)
+        {
+            // Edit the existing version directly
+            // e.g. .PicPad Edited Images/image_Edit1.jpg
+            destinationPath = ImagePath;
+            editedImagesFolder = currentDir;
         }
-
-        string destinationPath = ImagePath;
-
-        if (!preventCopy)
+        else
         {
+            // Editing the original image, so create a new Edit version
             Directory.CreateDirectory(editedImagesFolder);
 
             int versionCount = 1;
+
             string editName =
                 $"{Path.GetFileNameWithoutExtension(ImagePath)}_Edit{versionCount}{Path.GetExtension(ImagePath)}";
-            destinationPath = Path.Combine(editedImagesFolder, editName);
 
-            // Increment the filename version if one already exists
+            destinationPath = Path.Combine(
+                editedImagesFolder,
+                editName);
+
+            // Increment Edit1, Edit2, Edit3 etc. until we find a free filename
             while (File.Exists(destinationPath))
             {
                 versionCount++;
+
                 editName =
                     $"{Path.GetFileNameWithoutExtension(ImagePath)}_Edit{versionCount}{Path.GetExtension(ImagePath)}";
-                destinationPath = Path.Combine(editedImagesFolder, editName);
+
+                destinationPath = Path.Combine(
+                    editedImagesFolder,
+                    editName);
             }
 
             File.Copy(ImagePath, destinationPath, overwrite: false);
         }
 
+        // Make sure the image we're going to edit exists
         for (int i = 0; i < 5; i++)
         {
-            if (File.Exists(destinationPath)) continue;
-            LoggingWithSerilog.Logger($"Awaiting creation of {destinationPath}");
+            if (File.Exists(destinationPath))
+                break;
+
+            LoggingWithSerilog.Logger(
+                $"Awaiting creation of {destinationPath}");
+
             await Task.Delay(200);
         }
 
         if (!File.Exists(destinationPath))
         {
-            string errorMessage = $"Could not find editable image to open at {destinationPath}";
+            string errorMessage =
+                $"Could not find editable image to open at {destinationPath}";
+
             LoggingWithSerilog.Logger(errorMessage);
+
             throw new Exception(errorMessage);
         }
 
-        // Pinta flatpak doesn't have permissions for all paths, so use a temp path, then copy back
-        // Copy to a Flatpak-accessible temp location while preserving filename
+        // Pinta Flatpak doesn't have permissions for all paths,
+        // so move to a Flatpak-accessible temp location while editing.
         string pintaTempFolder = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
             "PicPadTemp");
@@ -316,17 +331,22 @@ public partial class UserControlBoxViewModel : ViewModelBase
             pintaTempFolder,
             Path.GetFileName(destinationPath));
 
-        // Ensure we're working with a fresh copy
-        File.Move(destinationPath, pintaTempPath, overwrite: true);
+        // Move the image to the Pinta-accessible location
+        File.Move(
+            destinationPath,
+            pintaTempPath,
+            overwrite: true);
 
-        // Hash before editing, so we can compare after
+        // Hash before editing
         byte[] hashBefore;
+
         await using (FileStream stream = File.OpenRead(pintaTempPath))
         {
-            hashBefore = await System.Security.Cryptography.SHA256.HashDataAsync(stream);
+            hashBefore =
+                await System.Security.Cryptography.SHA256.HashDataAsync(stream);
         }
 
-        // Open the temp copy in Pinta
+        // Open in Pinta
         await EditWithPintaAsync(pintaTempPath);
 
         if (!File.Exists(pintaTempPath))
@@ -335,69 +355,71 @@ public partial class UserControlBoxViewModel : ViewModelBase
                 $"Could not find image after editing at {pintaTempPath}");
         }
 
-
         // Hash after editing
         byte[] hashAfter;
 
         await using (FileStream stream = File.OpenRead(pintaTempPath))
         {
-            hashAfter = await System.Security.Cryptography.SHA256.HashDataAsync(stream);
+            hashAfter =
+                await System.Security.Cryptography.SHA256.HashDataAsync(stream);
         }
 
-        bool imageChanged = !hashBefore.SequenceEqual(hashAfter);
+        bool imageChanged =
+            !hashBefore.SequenceEqual(hashAfter);
 
-        // Copy the edited image back to its original location
-        if (imageChanged)
-        {
-            File.Move(pintaTempPath, destinationPath, overwrite: true);
-        }
+        // IMPORTANT:
+        // Always move the image back, even if it wasn't changed.
+        // Otherwise an existing Edit1/Edit2 etc. would be deleted.
+        File.Move(
+            pintaTempPath,
+            destinationPath,
+            overwrite: true);
 
-        // Cleanup temp pinta path image
-        try
+        if (!imageChanged)
         {
-            File.Delete(pintaTempPath);
-        }
-        catch
-        {
-            // ignored
-        } 
-        
-        if(!imageChanged)
-        {
+            // If we were editing the ORIGINAL and created a new Edit version,
+            // remove it because the user didn't actually change anything.
+            if (!editingExistingEdit)
+            {
+                try
+                {
+                    File.Delete(destinationPath);
+                }
+                catch
+                {
+                    // ignored
+                }
+            }
+
             LoggingWithSerilog.Logger(
-                $"No changes detected - edit not created for {Path.GetFileName(ImagePath)}");
-            
+                $"No changes detected - edit not created/changed for {Path.GetFileName(ImagePath)}");
+
             return;
         }
 
-
         if (ImageInfoThisUserControlBox != null)
         {
-            // Need to add to the edit image versions combobox if an edit version was created
-            ObservableCollection<string> editOptions
-                = Helper.PopulateEditVersionsComboBox.PopulateFromFile(ImageInfoThisUserControlBox);
+            ObservableCollection<string> editOptions =
+                Helper.PopulateEditVersionsComboBox.PopulateFromFile(
+                    ImageInfoThisUserControlBox);
+
             EditVersionsCombobox = editOptions;
 
+            string editedFileName =
+                Path.GetFileNameWithoutExtension(destinationPath);
 
-            string newCopyfileName = Path.GetFileNameWithoutExtension(destinationPath);
-            string editVersion = newCopyfileName.Split('_').Last();
+            string editVersion =
+                editedFileName.Split('_').Last();
 
-            SelectedEditVersion = editVersion; // Then switch to the new edited image on the combobx
+            SelectedEditVersion = editVersion;
             ImagePath = destinationPath;
         }
 
+        // Keep the original last modified date behaviour
+        // ImageLastModified = DateTime.Now;
 
-        // Decided to keep the last modified date using the original
-        // , to avoid re-shuffling the tile order after edits
-        // ImageLastModified = DateTime.Now; 
-
-        LoggingWithSerilog.Logger($"Re-Loaded Edited Image {Path.GetFileName(destinationPath)}");
-
-        // await MessageBoxManager
-        //     .GetMessageBoxStandard(
-        //         "PicPad",
-        //         $"Re-Loaded Edited Image {Path.GetFileName(destinationPath)}")
-        //     .ShowWindowDialogAsync(owner);
+        LoggingWithSerilog.Logger(
+            $"Re-Loaded Edited Image {Path.GetFileName(destinationPath)}");
     }
 
     [RelayCommand]
