@@ -97,6 +97,7 @@
                         <!--Workspace Combobox-->
                         <!--User Control Box Size Combobox-->
                         <ComboBox Grid.Column="2"
+                                  ToolTip.Tip="Current Workspace"
                                   Height="40"
                                   MinWidth="140"
                                   MaxWidth="700"
@@ -108,7 +109,7 @@
                                   SelectedItem="{Binding SelectedWorkSpace}">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding DisplayName}" />
+                                    <TextBlock Text="{Binding WorkSpaceId}" />
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>

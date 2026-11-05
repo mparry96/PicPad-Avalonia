@@ -117,7 +117,7 @@ public partial class WorkSpaceConfigWindowViewModel : ViewModelBase
         if (mainWindow.WorkSpaceCombobox != null)
         {
             var sorted = mainWindow.WorkSpaceCombobox
-                .OrderBy(w => w.DisplayName)
+                .OrderBy(w => w.WorkSpaceId)
                 .ToList();
 
             mainWindow.WorkSpaceCombobox.Clear();

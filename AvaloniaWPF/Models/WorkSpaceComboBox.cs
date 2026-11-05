@@ -9,7 +9,7 @@ public class WorkSpaceComboBox
     public string WorkSpaceId { get; set; } = string.Empty;
 
     public string DirectoryPath { get; set; } = string.Empty;
-  
-    [JsonIgnore]
-    public string DisplayName => $"WorkSpace: {WorkSpaceId}";
+    
+    // [JsonIgnore]
+    //  public string DisplayName => $"{WorkSpaceId}";
 }
