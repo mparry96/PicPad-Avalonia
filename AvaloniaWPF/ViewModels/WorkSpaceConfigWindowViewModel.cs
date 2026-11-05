@@ -19,14 +19,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 public partial class WorkSpaceConfigWindowViewModel : ViewModelBase
 {
     [ObservableProperty] private string title = "WorkSpace Configuration";
-    
+
     [ObservableProperty] private string workSpaceIdObservable = string.Empty;
 
     [ObservableProperty] private string directoryPathObservable = string.Empty;
-    
+
     public event Action? RequestClose;
-    
-    
+
+
     [RelayCommand]
     private async Task BrowseFolder()
     {
@@ -46,7 +46,7 @@ public partial class WorkSpaceConfigWindowViewModel : ViewModelBase
 
         if (folders.Count > 0)
         {
-           DirectoryPathObservable = folders[0].Path.LocalPath;
+            DirectoryPathObservable = folders[0].Path.LocalPath;
         }
     }
 
@@ -59,15 +59,16 @@ public partial class WorkSpaceConfigWindowViewModel : ViewModelBase
         {
             return;
         }
-        
+
         if (!Directory.Exists(DirectoryPathObservable))
         {
             Alerts.AlertOnWorkSpaceConfigWindow("The File Path must exist");
             return;
         }
-        
-        MainWindowViewModel? mainWindow = ((Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)
-            ?.MainWindow)?.DataContext as MainWindowViewModel;
+
+        MainWindowViewModel? mainWindow =
+            ((Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)
+                ?.MainWindow)?.DataContext as MainWindowViewModel;
 
 
         if (mainWindow == null) return;
@@ -87,13 +88,49 @@ public partial class WorkSpaceConfigWindowViewModel : ViewModelBase
             }
         }
 
-        var newOne = new WorkSpaceComboBox()
-            { WorkSpaceId = WorkSpaceIdObservable, DirectoryPath = DirectoryPathObservable };
-        
-        mainWindow.WorkSpaceCombobox
-            ?.Add(newOne); // Adds the new workspace to the dropdown combobox on MainWinow
+        WorkSpaceComboBox? newOne;
+
+        if (Title == "Add WorkSpace")
+        {
+            newOne = new WorkSpaceComboBox()
+            {
+                WorkSpaceId = WorkSpaceIdObservable,
+                DirectoryPath = DirectoryPathObservable
+            };
+
+            mainWindow.WorkSpaceCombobox?.Add(newOne);
+        }
+        else
+        {
+            // Find the workspace currently being edited
+            newOne = mainWindow.WorkSpaceCombobox?
+                .FirstOrDefault(x => x.WorkSpaceId == mainWindow.SelectedWorkSpace?.WorkSpaceId);
+
+            if (newOne == null)
+                return;
+
+            newOne.WorkSpaceId = WorkSpaceIdObservable;
+            newOne.DirectoryPath = DirectoryPathObservable;
+        }
+
+        // Sort the workspaces alphabetically
+        if (mainWindow.WorkSpaceCombobox != null)
+        {
+            var sorted = mainWindow.WorkSpaceCombobox
+                .OrderBy(w => w.DisplayName)
+                .ToList();
+
+            mainWindow.WorkSpaceCombobox.Clear();
+
+            foreach (var workspace in sorted)
+            {
+                mainWindow.WorkSpaceCombobox.Add(workspace);
+            }
+        }
+
+
         mainWindow.SelectedWorkSpace = newOne; // Update currently selected workspace
-            
+
         RequestClose?.Invoke();
     }
 
@@ -111,9 +148,10 @@ public partial class WorkSpaceConfigWindowViewModel : ViewModelBase
             return;
         }
 
-        MainWindowViewModel? mainWindow = ((Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)
-            ?.MainWindow)?.DataContext as MainWindowViewModel;
-        
+        MainWindowViewModel? mainWindow =
+            ((Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)
+                ?.MainWindow)?.DataContext as MainWindowViewModel;
+
         if (mainWindow == null) return;
 
         mainWindow.SelectedWorkSpace = null; // Can't have the deleted workspace being the currently selected one
@@ -126,7 +164,7 @@ public partial class WorkSpaceConfigWindowViewModel : ViewModelBase
         {
             mainWindow?.WorkSpaceCombobox?.Remove(itemToRemove);
         }
-        
+
         RequestClose?.Invoke();
     }
 }
