@@ -14,7 +14,7 @@ sealed class Program
     {
         if (!SingleInstance.IsFirstInstance()) // Don't want two Main Windows out of sync
         {
-            return;
+            throw new Exception("Another instance is already running.");
         }
         BuildAvaloniaApp() .StartWithClassicDesktopLifetime(args);
 

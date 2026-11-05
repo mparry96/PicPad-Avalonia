@@ -9,7 +9,7 @@ namespace AvaloniaWPF.Helper;
 
 public sealed class NewScreenshotWatcher : IDisposable
 {
-    public MainWindowViewModel MainWindowViewModelInstance;
+    private readonly MainWindowViewModel _mainWindowViewModel;
 
     private FileSystemWatcher? _watcher;
     private readonly ConcurrentDictionary<string, byte> _processing = new();
@@ -17,7 +17,7 @@ public sealed class NewScreenshotWatcher : IDisposable
 
     public NewScreenshotWatcher(MainWindowViewModel mainWindowViewModel)
     {
-        MainWindowViewModelInstance = mainWindowViewModel;
+        _mainWindowViewModel = mainWindowViewModel;
     }
 
     public void StartWatchingPictures()
@@ -77,7 +77,7 @@ public sealed class NewScreenshotWatcher : IDisposable
                 return;
 
             string? workspacePath = await Dispatcher.UIThread.InvokeAsync(() =>
-                MainWindowViewModelInstance.SelectedWorkSpace?.DirectoryPath);
+                _mainWindowViewModel.SelectedWorkSpace?.DirectoryPath);
 
             if (string.IsNullOrWhiteSpace(workspacePath))
                 return;
@@ -102,7 +102,7 @@ public sealed class NewScreenshotWatcher : IDisposable
             if (!movedReady || !File.Exists(newFilePath))
                 return;
             
-            await MainWindowViewModelInstance.LoadImageToUi(newFilePath); 
+            await _mainWindowViewModel.LoadImageToUi(newFilePath); 
            // await Dispatcher.UIThread.InvokeAsync(() => { MainWindowViewModelInstance.LoadImageToUi(newFilePath); });
 
             Console.WriteLine($"Loaded screenshot into UI: {newFilePath}");

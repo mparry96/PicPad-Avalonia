@@ -100,9 +100,6 @@ public partial class MainWindowViewModel : ViewModelBase
         if (SelectedWorkSpace != null)
             LoadImagesFromPath(SelectedWorkSpace.DirectoryPath); // Load images from the new path
         SaveConfigFromGui();
-
-        // todo pass in workspace rather than the whole MainWindowViewModel,this is messy
-        _screenshotWatcher?.MainWindowViewModelInstance = this; // to update the workspace selected here 
     }
 
 
