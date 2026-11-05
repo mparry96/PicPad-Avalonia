@@ -83,6 +83,21 @@ public partial class MainWindowViewModel : ViewModelBase
     #region Relay Commands
 
     [RelayCommand]
+    private void OpenWorkspace()
+    {
+        string? configLocationFolder = SelectedWorkSpace?.DirectoryPath;
+
+        if (!string.IsNullOrEmpty(configLocationFolder))
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = configLocationFolder,
+                UseShellExecute = true
+            });
+        }
+    }
+
+    [RelayCommand]
     private async Task AddWorkspace()
     {
         var configWorkSpaceWindow = new WorkSpaceConfigWindow

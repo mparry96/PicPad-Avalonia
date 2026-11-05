@@ -62,4 +62,9 @@
         <PackageReference Include="Serilog.Sinks.File" Version="8.0.0-nblumhardt-02322" />
         <PackageReference Include="Tmds.DBus" Version="0.95.1" />
     </ItemGroup>
+
+    <ItemGroup>
+      <None Remove="Views\Resources\MainWindowIcon\open.png" />
+      <AvaloniaResource Include="Views\Resources\MainWindowIcon\open.png" />
+    </ItemGroup>
 </Project>
