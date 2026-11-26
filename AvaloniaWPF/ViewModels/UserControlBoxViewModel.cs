@@ -515,32 +515,15 @@ public partial class UserControlBoxViewModel : ViewModelBase
         {
             UseShellExecute = false
         };
+        
+        // ***Note*** This doesn't work from Rider, IDK why exactly
+        // But run it manually form the debug path instead and it works, so the code is correct
+        // /home/mparry/Active Code/PicPad-Avalonia/AvaloniaWPF/bin/Debug/net10.0/AvaloniaWPF
 
-        bool runningInFlatpak =
-            !string.IsNullOrWhiteSpace(
-                Environment.GetEnvironmentVariable("FLATPAK_ID"));
-
-        if (runningInFlatpak)
-        {
-            psi.FileName = "flatpak-spawn";
-
-            psi.ArgumentList.Add("--host");
-            psi.ArgumentList.Add("flatpak");
-            psi.ArgumentList.Add("run");
-            psi.ArgumentList.Add("com.github.PintaProject.Pinta");
-            psi.ArgumentList.Add(pathToEditableImage);
-        }
-        else
-        {
-            // ***Note*** This doesn't work from Rider, IDK why exactly
-            // But run it manually form the debug path instead and it works, so the code is correct
-            // /home/mparry/Active Code/PicPad-Avalonia/AvaloniaWPF/bin/Debug/net10.0/AvaloniaWPF
-
-            psi.FileName = "/usr/bin/flatpak";
-            psi.ArgumentList.Add("run");
-            psi.ArgumentList.Add("com.github.PintaProject.Pinta");
-            psi.ArgumentList.Add(pathToEditableImage);
-        }
+        psi.FileName = "/usr/bin/flatpak";
+        psi.ArgumentList.Add("run");
+        psi.ArgumentList.Add("com.github.PintaProject.Pinta");
+        psi.ArgumentList.Add(pathToEditableImage);
 
         using var process = Process.Start(psi);
 
