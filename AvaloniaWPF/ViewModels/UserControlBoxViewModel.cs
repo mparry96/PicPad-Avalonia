@@ -400,8 +400,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
             throw new Exception(errorMessage);
         }
 
-        // Pinta Flatpak doesn't have permissions for all paths,
-        // so move to a Flatpak-accessible temp location while editing.
+        // Keep the edit file in the user's Pictures directory while Pinta is editing it.
         string pintaTempFolder = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
             "PicPadTemp");
@@ -455,7 +454,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
             await MessageBoxManager
                 .GetMessageBoxStandard(
                     "PicPad",
-                    $"Could not open the image in Pinta. Make sure Pinta is installed.\n\n{pintaError.Message}")
+                    $"Could not start Pinta.\n\n{pintaError.Message}")
                 .ShowWindowDialogAsync(owner);
             return;
         }
@@ -634,7 +633,14 @@ public partial class UserControlBoxViewModel : ViewModelBase
             UseShellExecute = false
         };
 
-        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FLATPAK_ID")))
+        string? flatpakId = Environment.GetEnvironmentVariable("FLATPAK_ID");
+        bool isBundledFlatpak = flatpakId == "com.mparry96.PicPad";
+
+        if (isBundledFlatpak)
+        {
+            psi.FileName = "/app/lib/com.mparry96.PicPad/Pinta/Pinta";
+        }
+        else if (string.IsNullOrEmpty(flatpakId))
         {
             psi.FileName = "flatpak";
         }
@@ -644,15 +650,24 @@ public partial class UserControlBoxViewModel : ViewModelBase
             psi.ArgumentList.Add("--host");
         }
 
-        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FLATPAK_ID")))
+        if (isBundledFlatpak)
+        {
+            psi.ArgumentList.Add(Path.GetFullPath(pathToEditableImage));
+        }
+        else if (!string.IsNullOrEmpty(flatpakId))
+        {
             psi.ArgumentList.Add("flatpak");
+        }
 
-        psi.ArgumentList.Add("run");
-        psi.ArgumentList.Add("--file-forwarding");
-        psi.ArgumentList.Add("com.github.PintaProject.Pinta");
-        psi.ArgumentList.Add("@@");
-        psi.ArgumentList.Add(Path.GetFullPath(pathToEditableImage));
-        psi.ArgumentList.Add("@@");
+        if (!isBundledFlatpak)
+        {
+            psi.ArgumentList.Add("run");
+            psi.ArgumentList.Add("--file-forwarding");
+            psi.ArgumentList.Add("com.github.PintaProject.Pinta");
+            psi.ArgumentList.Add("@@");
+            psi.ArgumentList.Add(Path.GetFullPath(pathToEditableImage));
+            psi.ArgumentList.Add("@@");
+        }
 
         using var process = Process.Start(psi)
                             ?? throw new InvalidOperationException("Could not start the Flatpak launcher.");

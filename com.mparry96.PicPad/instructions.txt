@@ -1,9 +1,6 @@
 ---Install
 flatpak-builder --force-clean --user --install-deps-from=flathub --install build-dir com.mparry96.PicPad.json
 
-Install Pinta on the host for image editing:
-flatpak install flathub com.github.PintaProject.Pinta
-
 Run PicPad:
 flatpak run com.mparry96.PicPad
 

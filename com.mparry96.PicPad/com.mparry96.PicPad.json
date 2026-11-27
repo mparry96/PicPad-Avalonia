@@ -1,8 +1,8 @@
 {
   "app-id": "com.mparry96.PicPad",
-  "runtime": "org.freedesktop.Platform",
-  "runtime-version": "25.08",
-  "sdk": "org.freedesktop.Sdk",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "50",
+  "sdk": "org.gnome.Sdk",
   "sdk-extensions": [
     "org.freedesktop.Sdk.Extension.dotnet10"
   ],
@@ -13,8 +13,7 @@
     "--socket=wayland",
     "--device=dri",
     "--filesystem=home",
-    "--talk-name=org.freedesktop.portal.Desktop",
-    "--talk-name=org.freedesktop.Flatpak"
+    "--talk-name=org.freedesktop.portal.Desktop"
   ],
   "build-options": {
     "append-path": "/usr/lib/sdk/dotnet10/bin",
@@ -28,6 +27,30 @@
     }
   },
   "modules": [
+    {
+      "name": "pinta",
+      "buildsystem": "simple",
+      "build-options": {
+        "append-path": "/usr/lib/sdk/dotnet10/bin",
+        "append-ld-library-path": "/usr/lib/sdk/dotnet10/lib",
+        "env": {
+          "PKG_CONFIG_PATH": "/app/lib/pkgconfig:/app/share/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig:/usr/lib/sdk/dotnet10/lib/pkgconfig",
+          "DOTNET_CLI_TELEMETRY_OPTOUT": "true",
+          "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "true"
+        }
+      },
+      "build-commands": [
+        "case \"$FLATPAK_ARCH\" in x86_64) rid=linux-x64 ;; aarch64) rid=linux-arm64 ;; *) echo \"Unsupported Flatpak architecture: $FLATPAK_ARCH\" >&2; exit 1 ;; esac\n TargetFramework=net10.0 dotnet publish Pinta/Pinta.csproj --configuration Release --runtime \"$rid\" --self-contained true --output publish\n install -d /app/lib/com.mparry96.PicPad/Pinta\n cp -a publish/. /app/lib/com.mparry96.PicPad/Pinta/"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://github.com/PintaProject/Pinta.git",
+          "tag": "3.1.2",
+          "commit": "b3df1e579f6b3dd23193d2f6877deced20d8063b"
+        }
+      ]
+    },
     {
       "name": "picpad",
       "buildsystem": "simple",
