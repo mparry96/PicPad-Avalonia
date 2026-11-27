@@ -197,6 +197,7 @@
 
                     <!--ImageBoxUserControlList in a wrap-panel , in a scroll viewer-->
                     <ScrollViewer x:Name="MyScrollViewer"
+                                  IsVisible="{Binding ImageListVisible}"
                                   VerticalScrollBarVisibility="Visible"
                                   AllowAutoHide="False"
                                   HorizontalScrollBarVisibility="Disabled">
@@ -222,6 +223,24 @@
 
 
                     </ScrollViewer>
+
+                    <StackPanel IsVisible="{Binding IsLoadingImages}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Spacing="12"
+                                Width="320">
+                        <TextBlock Text="Loading workspace images..."
+                                   Foreground="White"
+                                   FontSize="20"
+                                   HorizontalAlignment="Center" />
+                        <ProgressBar Minimum="0"
+                                     Maximum="100"
+                                     Value="{Binding ImageLoadingProgress}"
+                                     Height="12" />
+                        <TextBlock Text="{Binding ImageLoadingStatus}"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
 
                 </Grid>
 

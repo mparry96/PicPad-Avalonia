@@ -25,6 +25,8 @@ namespace AvaloniaWPF.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
+    private static readonly TimeSpan MinimumLoadingScreenDuration = TimeSpan.FromMilliseconds(600);
+
     [ObservableProperty] private double windowWidth = 980;
 
     [ObservableProperty] private double windowHeight = 800;
@@ -32,6 +34,12 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private ObservableCollection<UserControlBoxViewModel>? imageBoxUserControlList;
 
     [ObservableProperty] private bool showIntroMessage = false;
+
+    [ObservableProperty] private bool isLoadingImages;
+
+    [ObservableProperty] private double imageLoadingProgress;
+
+    [ObservableProperty] private string imageLoadingStatus = "Finding images...";
 
     [ObservableProperty] private bool leftButtonsEnabled = false;
 
@@ -291,7 +299,21 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             _ = LoadImagesFromPathAsync(SelectedWorkSpace.DirectoryPath);
         }
+        else
+        {
+            Interlocked.Increment(ref _workspaceLoadVersion);
+            ImageBoxUserControlList = [];
+            IsLoadingImages = false;
+        }
     }
+
+    public bool ImageListVisible => !IsLoadingImages;
+
+    partial void OnIsLoadingImagesChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ImageListVisible));
+    }
+
 
     #endregion
 
@@ -350,30 +372,97 @@ public partial class MainWindowViewModel : ViewModelBase
     private async Task LoadImagesFromPathAsync(string path)
     {
         int loadVersion = Interlocked.Increment(ref _workspaceLoadVersion);
+        var loadingStarted = Stopwatch.StartNew();
+
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            if (loadVersion != _workspaceLoadVersion)
+                return;
+
+            ImageBoxUserControlList = [];
+            ImageLoadingProgress = 0;
+            ImageLoadingStatus = "Finding images...";
+            IsLoadingImages = true;
+        });
+
+        if (loadVersion != Volatile.Read(ref _workspaceLoadVersion))
+            return;
 
         try
         {
-            List<UserControlBoxViewModel> images = await Task.Run(() =>
-                ImageLoader.GetImages(path)
+            List<UserControlBoxViewModel> images = await Task.Run(async () =>
+            {
+                var imageFiles = ImageLoader.GetImages(path)
                     .OrderByDescending(image => File.GetLastWriteTime(image.Value.FilePath))
-                    .Select(image =>
+                    .ToList();
+                int totalImages = imageFiles.Count;
+
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    if (loadVersion != _workspaceLoadVersion)
+                        return;
+
+                    ImageLoadingStatus = $"Loading images: 0 / {totalImages}";
+                });
+
+                var loadedImages = new List<UserControlBoxViewModel>(totalImages);
+                for (int i = 0; i < totalImages; i++)
+                {
+                    if (loadVersion != Volatile.Read(ref _workspaceLoadVersion))
+                        break;
+
+                    var image = imageFiles[i];
+                    var imageBox = new UserControlBoxViewModel();
+                    imageBox.LoadImageIntoUserControlBox(image.Value.FilePath);
+                    loadedImages.Add(imageBox);
+
+                    int completedImages = i + 1;
+                    await Dispatcher.UIThread.InvokeAsync(() =>
                     {
-                        var imageBox = new UserControlBoxViewModel();
-                        imageBox.LoadImageIntoUserControlBox(image.Value.FilePath);
-                        return imageBox;
-                    })
-                    .ToList());
+                        if (loadVersion != _workspaceLoadVersion)
+                            return;
+
+                        ImageLoadingProgress = totalImages == 0
+                            ? 100
+                            : completedImages * 100d / totalImages;
+                        ImageLoadingStatus = $"Loading images: {completedImages} / {totalImages}";
+                    });
+                }
+
+                return loadedImages;
+            });
+
+            await KeepLoadingScreenVisibleAsync(loadVersion, loadingStarted);
 
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 if (loadVersion == _workspaceLoadVersion)
+                {
                     ImageBoxUserControlList = new ObservableCollection<UserControlBoxViewModel>(images);
+                    IsLoadingImages = false;
+                }
             });
         }
         catch (Exception ex)
         {
             LoggingWithSerilog.Logger($"Failed to load images from workspace: {path}", ex);
+            await KeepLoadingScreenVisibleAsync(loadVersion, loadingStarted);
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                if (loadVersion == _workspaceLoadVersion)
+                    IsLoadingImages = false;
+            });
         }
+    }
+
+    private async Task KeepLoadingScreenVisibleAsync(int loadVersion, Stopwatch loadingStarted)
+    {
+        if (loadVersion != Volatile.Read(ref _workspaceLoadVersion))
+            return;
+
+        TimeSpan remaining = MinimumLoadingScreenDuration - loadingStarted.Elapsed;
+        if (remaining > TimeSpan.Zero)
+            await Task.Delay(remaining);
     }
 
 
