@@ -538,7 +538,9 @@ public partial class UserControlBoxViewModel : ViewModelBase
         if (string.IsNullOrWhiteSpace(ImagePath) || !File.Exists(ImagePath))
             return;
 
-        var desktop = (IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!;
+        if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
+            return;
+
         desktop.MainWindow?.Cursor = new Cursor(StandardCursorType.Wait);
 
         try

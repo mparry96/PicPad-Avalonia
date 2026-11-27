@@ -15,7 +15,7 @@ public static class ScreenCapture
         if (string.IsNullOrEmpty(debugPath)) return fullScreenBitmap;
 
         await using var stream = File.Create(debugPath);
-        fullScreenBitmap.Save(stream);
+        fullScreenBitmap.Save(stream, PngBitmapEncoderOptions.Default);
 
         return fullScreenBitmap;
     }

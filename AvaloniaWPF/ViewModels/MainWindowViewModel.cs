@@ -116,8 +116,6 @@ public partial class MainWindowViewModel : ViewModelBase
         if (owner != null)
             await configWorkSpaceWindow.ShowDialog(owner);
 
-        if (SelectedWorkSpace != null)
-            _ = LoadImagesFromPathAsync(SelectedWorkSpace.DirectoryPath);
         SaveConfigFromGui();
     }
 
@@ -127,6 +125,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (SelectedWorkSpace == null) return;
 
+        string originalDirectoryPath = SelectedWorkSpace.DirectoryPath;
         var configWorkSpaceWindow = new WorkSpaceConfigWindow
         {
             DataContext =
@@ -150,7 +149,13 @@ public partial class MainWindowViewModel : ViewModelBase
         }
         else
         {
-            _ = LoadImagesFromPathAsync(SelectedWorkSpace.DirectoryPath);
+            if (!string.Equals(
+                    SelectedWorkSpace.DirectoryPath,
+                    originalDirectoryPath,
+                    StringComparison.Ordinal))
+            {
+                _ = LoadImagesFromPathAsync(SelectedWorkSpace.DirectoryPath);
+            }
         }
 
         SaveConfigFromGui();
@@ -160,7 +165,8 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     public async Task SnipCommand()
     {
-        var desktop = (IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!;
+        if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
+            return;
 
         bool alreadyMinimized = false || desktop.MainWindow?.WindowState == WindowState.Minimized;
 
@@ -235,7 +241,9 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     public async Task PasteCommand()
     {
-        var desktop = (IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!;
+        if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
+            return;
+
         desktop.MainWindow?.Cursor = new Cursor(StandardCursorType.Wait);
         try
         {
@@ -252,7 +260,7 @@ public partial class MainWindowViewModel : ViewModelBase
                     string path = Path.Combine(SelectedWorkSpace.DirectoryPath, pastedImageName);
                     await using (var stream = File.Create(path))
                     {
-                        bitmapFromClipboard.Save(stream);
+                        bitmapFromClipboard.Save(stream, PngBitmapEncoderOptions.Default);
                     }
 
                     await LoadImageToUi(path);

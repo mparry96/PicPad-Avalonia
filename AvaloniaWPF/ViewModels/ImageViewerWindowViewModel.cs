@@ -76,6 +76,6 @@ public partial class ImageViewerWindowViewModel : ViewModelBase
             return;
 
         await using var stream = await file.OpenWriteAsync();
-        BitmapToEdit.Save(stream);
+        BitmapToEdit.Save(stream, PngBitmapEncoderOptions.Default);
     }
 }
