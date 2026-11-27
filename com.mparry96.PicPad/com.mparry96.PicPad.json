@@ -1,0 +1,45 @@
+{
+  "app-id": "com.mparry96.PicPad",
+  "runtime": "org.freedesktop.Platform",
+  "runtime-version": "25.08",
+  "sdk": "org.freedesktop.Sdk",
+  "sdk-extensions": [
+    "org.freedesktop.Sdk.Extension.dotnet10"
+  ],
+  "command": "PicPad",
+  "finish-args": [
+    "--share=ipc",
+    "--socket=x11",
+    "--socket=wayland",
+    "--device=dri",
+    "--filesystem=home",
+    "--talk-name=org.freedesktop.portal.Desktop",
+    "--talk-name=org.freedesktop.Flatpak"
+  ],
+  "build-options": {
+    "append-path": "/usr/lib/sdk/dotnet10/bin",
+    "build-args": [
+      "--share=network"
+    ],
+    "env": {
+      "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+      "DOTNET_NOLOGO": "1",
+      "DOTNET_ROOT": "/usr/lib/sdk/dotnet10"
+    }
+  },
+  "modules": [
+    {
+      "name": "picpad",
+      "buildsystem": "simple",
+      "build-commands": [
+        "case \"$FLATPAK_ARCH\" in x86_64) rid=linux-x64 ;; aarch64) rid=linux-arm64 ;; *) echo \"Unsupported Flatpak architecture: $FLATPAK_ARCH\" >&2; exit 1 ;; esac\n dotnet publish AvaloniaWPF/AvaloniaWPF.csproj --configuration Release --runtime \"$rid\" --self-contained true --property:PublishSingleFile=true --output publish\n install -d /app/lib/com.mparry96.PicPad\n cp -a publish/. /app/lib/com.mparry96.PicPad/\n install -d /app/bin\n ln -s ../lib/com.mparry96.PicPad/AvaloniaWPF /app/bin/PicPad\n install -Dm644 com.mparry96.PicPad/com.mparry96.PicPad.desktop /app/share/applications/com.mparry96.PicPad.desktop\n install -Dm644 com.mparry96.PicPad/com.mparry96.PicPad.metainfo.xml /app/share/metainfo/com.mparry96.PicPad.metainfo.xml\n install -Dm644 com.mparry96.PicPad/com.mparry96.PicPad-512.png /app/share/icons/hicolor/512x512/apps/com.mparry96.PicPad.png"
+      ],
+      "sources": [
+        {
+          "type": "dir",
+          "path": ".."
+        }
+      ]
+    }
+  ]
+}

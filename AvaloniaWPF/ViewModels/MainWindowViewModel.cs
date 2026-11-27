@@ -199,6 +199,14 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
+            ImageBoxUserControlList ??= [];
+
+            if (ImageBoxUserControlList.Any(image =>
+                    PathsReferToSameFile(image.ImagePath, sourceImagePath)))
+            {
+                return;
+            }
+
             var imgBoxUc = new UserControlBoxViewModel();
             imgBoxUc.LoadImageIntoUserControlBox(sourceImagePath);
 
@@ -207,41 +215,50 @@ public partial class MainWindowViewModel : ViewModelBase
         });
     }
 
+    private static bool PathsReferToSameFile(string firstPath, string secondPath)
+    {
+        StringComparison comparison = OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+
+        return string.Equals(
+            Path.GetFullPath(firstPath),
+            Path.GetFullPath(secondPath),
+            comparison);
+    }
+
 
     [RelayCommand]
     public async Task PasteCommand()
     {
         var desktop = (IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!;
         desktop.MainWindow?.Cursor = new Cursor(StandardCursorType.Wait);
-        await Task.Delay(200);
-
-        if (App.Clipboard != null)
+        try
         {
-            Bitmap? bitmapFromClipboard = await App.Clipboard.TryGetBitmapAsync();
-            string pastedImageName =
-                $"Pasted Image {DateTime.Now:yyyy-MM-dd HH-mm-ss-ff}.png";
+            await Task.Delay(200);
 
-            if (bitmapFromClipboard != null && SelectedWorkSpace != null)
+            if (App.Clipboard != null)
             {
-                // Writes the bitmap image from clipboard to a physical file
-                string path = Path.Combine(SelectedWorkSpace.DirectoryPath, pastedImageName);
-                await using (var stream = File.Create(path))
+                Bitmap? bitmapFromClipboard = await App.Clipboard.TryGetBitmapAsync();
+                string pastedImageName =
+                    $"Pasted Image {DateTime.Now:yyyy-MM-dd HH-mm-ss-ff}.png";
+
+                if (bitmapFromClipboard != null && SelectedWorkSpace != null)
                 {
-                    bitmapFromClipboard.Save(stream);
-                } // stream is disposed here
+                    string path = Path.Combine(SelectedWorkSpace.DirectoryPath, pastedImageName);
+                    await using (var stream = File.Create(path))
+                    {
+                        bitmapFromClipboard.Save(stream);
+                    }
 
-                // Loads the new image to the UserControl List
-                ImageInfo imgInfo = ImageLoader.GetSingleImage(path, bitmapFromClipboard);
-
-                var imgBoxUc = new UserControlBoxViewModel();
-                imgBoxUc.LoadImageIntoUserControlBox(imgInfo.FilePath);
-
-
-                ImageBoxUserControlList?.Insert(0, imgBoxUc);
+                    await LoadImageToUi(path);
+                }
             }
         }
-
-        desktop.MainWindow?.Cursor = new Cursor(StandardCursorType.Arrow);
+        finally
+        {
+            desktop.MainWindow?.Cursor = new Cursor(StandardCursorType.Arrow);
+        }
     }
 
     #endregion

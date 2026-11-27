@@ -59,7 +59,7 @@ public sealed class NewScreenshotWatcher : IDisposable
 
     private async Task ProcessScreenshotAsync(string originalPath)
     {
-        Console.WriteLine($"Moving screenshot: {originalPath}");
+        Console.WriteLine($"Processing screenshot: {originalPath}");
         
         string ext = Path.GetExtension(originalPath).ToLowerInvariant();
 
@@ -84,26 +84,29 @@ public sealed class NewScreenshotWatcher : IDisposable
 
             Directory.CreateDirectory(workspacePath);
 
-            string newFilePath = Path.Combine(
-                workspacePath,
-                $"SS {DateTime.Now:yyyy-MM-dd HH-mm-ss-fff}{ext}");
-
-            while (File.Exists(newFilePath))
+            string newFilePath = originalPath;
+            if (!PathsReferToSameDirectory(Path.GetDirectoryName(originalPath)!, workspacePath))
             {
                 newFilePath = Path.Combine(
                     workspacePath,
-                    $"SS {DateTime.Now:yyyy-MM-dd HH-mm-ss-fff}-{Guid.NewGuid():N}{ext}");
+                    $"SS {DateTime.Now:yyyy-MM-dd HH-mm-ss-fff}{ext}");
+
+                while (File.Exists(newFilePath))
+                {
+                    newFilePath = Path.Combine(
+                        workspacePath,
+                        $"SS {DateTime.Now:yyyy-MM-dd HH-mm-ss-fff}-{Guid.NewGuid():N}{ext}");
+                }
+
+                File.Move(originalPath, newFilePath);
             }
 
-            File.Move(originalPath, newFilePath);
+            bool imageReady = await WaitUntilFileIsStable(newFilePath);
 
-            bool movedReady = await WaitUntilFileIsStable(newFilePath);
-
-            if (!movedReady || !File.Exists(newFilePath))
+            if (!imageReady || !File.Exists(newFilePath))
                 return;
             
-            await _mainWindowViewModel.LoadImageToUi(newFilePath); 
-           // await Dispatcher.UIThread.InvokeAsync(() => { MainWindowViewModelInstance.LoadImageToUi(newFilePath); });
+            await _mainWindowViewModel.LoadImageToUi(newFilePath);
 
             Console.WriteLine($"Loaded screenshot into UI: {newFilePath}");
         }
@@ -119,6 +122,18 @@ public sealed class NewScreenshotWatcher : IDisposable
         {
             _processing.TryRemove(originalPath, out _);
         }
+    }
+
+    private static bool PathsReferToSameDirectory(string firstPath, string secondPath)
+    {
+        StringComparison comparison = OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+
+        return string.Equals(
+            Path.TrimEndingDirectorySeparator(Path.GetFullPath(firstPath)),
+            Path.TrimEndingDirectorySeparator(Path.GetFullPath(secondPath)),
+            comparison);
     }
 
     private static async Task<bool> WaitUntilFileIsStable(string path)

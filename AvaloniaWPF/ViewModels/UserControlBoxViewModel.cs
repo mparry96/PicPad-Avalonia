@@ -45,7 +45,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
     #region Properties
 
-    private string ImagePath { get; set; } = null!; // May point to an edited image 
+    public string ImagePath { get; private set; } = null!; // May point to an edited image
 
     private ImageInfo? ImageInfoThisUserControlBox { get; set; } // Image Info always links to the orginal
 
@@ -346,19 +346,56 @@ public partial class UserControlBoxViewModel : ViewModelBase
                 await System.Security.Cryptography.SHA256.HashDataAsync(stream);
         }
 
-        // Open in Pinta
-        await EditWithPintaAsync(pintaTempPath);
+        int? pintaExitCode = null;
+        Exception? pintaError = null;
 
-        if (!File.Exists(pintaTempPath))
+        try
         {
-            throw new Exception(
-                $"Could not find image after editing at {pintaTempPath}");
+            pintaExitCode = await EditWithPintaAsync(pintaTempPath);
+        }
+        catch (Exception ex)
+        {
+            pintaError = ex;
+        }
+        finally
+        {
+            if (File.Exists(pintaTempPath))
+            {
+                File.Move(
+                    pintaTempPath,
+                    destinationPath,
+                    overwrite: true);
+            }
+        }
+
+        if (pintaError != null)
+        {
+            LoggingWithSerilog.Logger("Could not open the image in Pinta.", pintaError);
+            await MessageBoxManager
+                .GetMessageBoxStandard(
+                    "PicPad",
+                    $"Could not open the image in Pinta. Make sure Pinta is installed.\n\n{pintaError.Message}")
+                .ShowWindowDialogAsync(owner);
+            return;
+        }
+
+        if (!File.Exists(destinationPath))
+            throw new FileNotFoundException("The edited image could not be found after Pinta closed.", destinationPath);
+
+        if (pintaExitCode != 0)
+        {
+            string message = $"Pinta exited with code {pintaExitCode}.";
+            LoggingWithSerilog.Logger(message);
+            await MessageBoxManager
+                .GetMessageBoxStandard("PicPad", message)
+                .ShowWindowDialogAsync(owner);
+            return;
         }
 
         // Hash after editing
         byte[] hashAfter;
 
-        await using (FileStream stream = File.OpenRead(pintaTempPath))
+        await using (FileStream stream = File.OpenRead(destinationPath))
         {
             hashAfter =
                 await System.Security.Cryptography.SHA256.HashDataAsync(stream);
@@ -366,14 +403,6 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
         bool imageChanged =
             !hashBefore.SequenceEqual(hashAfter);
-
-        // IMPORTANT:
-        // Always move the image back, even if it wasn't changed.
-        // Otherwise an existing Edit1/Edit2 etc. would be deleted.
-        File.Move(
-            pintaTempPath,
-            destinationPath,
-            overwrite: true);
 
         if (!imageChanged)
         {
@@ -506,30 +535,40 @@ public partial class UserControlBoxViewModel : ViewModelBase
             EditVersionsCombobox?[0]; // Switch to the first combobox item, which should be the original
     }
 
-    private async Task EditWithPintaAsync(string pathToEditableImage, bool forceClose = false)
+    private async Task<int> EditWithPintaAsync(string pathToEditableImage)
     {
         if (string.IsNullOrWhiteSpace(pathToEditableImage) || !File.Exists(pathToEditableImage))
-            return;
+            throw new FileNotFoundException("The image to edit could not be found.", pathToEditableImage);
 
         var psi = new ProcessStartInfo
         {
             UseShellExecute = false
         };
-        
-        // ***Note*** This doesn't work from Rider, IDK why exactly
-        // But run it manually form the debug path instead and it works, so the code is correct
-        // /home/mparry/Active Code/PicPad-Avalonia/AvaloniaWPF/bin/Debug/net10.0/AvaloniaWPF
 
-        psi.FileName = "/usr/bin/flatpak";
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FLATPAK_ID")))
+        {
+            psi.FileName = "flatpak";
+        }
+        else
+        {
+            psi.FileName = "flatpak-spawn";
+            psi.ArgumentList.Add("--host");
+        }
+
+        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FLATPAK_ID")))
+            psi.ArgumentList.Add("flatpak");
+
         psi.ArgumentList.Add("run");
+        psi.ArgumentList.Add("--file-forwarding");
         psi.ArgumentList.Add("com.github.PintaProject.Pinta");
-        psi.ArgumentList.Add(pathToEditableImage);
+        psi.ArgumentList.Add("@@");
+        psi.ArgumentList.Add(Path.GetFullPath(pathToEditableImage));
+        psi.ArgumentList.Add("@@");
 
-        using var process = Process.Start(psi);
+        using var process = Process.Start(psi)
+                            ?? throw new InvalidOperationException("Could not start the Flatpak launcher.");
 
-        if (process == null || forceClose) // forceClose used to debug, since pinta won't run in debug properly
-            return;
-
-        await process.WaitForExitAsync(); // Pinta has been closed
+        await process.WaitForExitAsync();
+        return process.ExitCode;
     }
 }
