@@ -249,17 +249,12 @@
                                 VerticalAlignment="Center"
                                 Spacing="12"
                                 Width="320">
-                        <TextBlock Text="Preparing workspace images..."
+                        <TextBlock Text="Scanning workspace..."
                                    Foreground="White"
                                    FontSize="20"
                                    HorizontalAlignment="Center" />
-                        <ProgressBar Minimum="0"
-                                     Maximum="100"
-                                     Value="{Binding ImageLoadingProgress}"
+                        <ProgressBar IsIndeterminate="True"
                                      Height="12" />
-                        <TextBlock Text="{Binding ImageLoadingStatus}"
-                                   Foreground="White"
-                                   HorizontalAlignment="Center" />
                     </StackPanel>
 
                 </Grid>

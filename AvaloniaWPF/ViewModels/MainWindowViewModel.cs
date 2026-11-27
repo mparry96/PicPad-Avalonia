@@ -40,10 +40,6 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty] private bool isLoadingImages;
 
-    [ObservableProperty] private double imageLoadingProgress;
-
-    [ObservableProperty] private string imageLoadingStatus = "Finding images...";
-
     [ObservableProperty] private bool leftButtonsEnabled = false;
 
     [ObservableProperty] private WorkSpaceComboBox? selectedWorkSpace;
@@ -422,8 +418,6 @@ public partial class MainWindowViewModel : ViewModelBase
                 return;
 
             ImageBoxUserControlList = [];
-            ImageLoadingProgress = 0;
-            ImageLoadingStatus = "Finding images...";
             IsLoadingImages = true;
         });
 
@@ -432,45 +426,20 @@ public partial class MainWindowViewModel : ViewModelBase
 
         try
         {
-            List<UserControlBoxViewModel> images = await Task.Run(async () =>
+            List<UserControlBoxViewModel> images = await Task.Run(() =>
             {
                 var imageFiles = ImageLoader.GetImages(path)
                     .OrderByDescending(image => File.GetLastWriteTime(image.Value.FilePath))
                     .ToList();
-                int totalImages = imageFiles.Count;
-
-                await Dispatcher.UIThread.InvokeAsync(() =>
-                {
-                    if (loadVersion != _workspaceLoadVersion)
-                        return;
-
-                    ImageLoadingStatus = $"Preparing images: 0 / {totalImages}";
-                });
-
-                var loadedImages = new List<UserControlBoxViewModel>(totalImages);
-                for (int i = 0; i < totalImages; i++)
+                var loadedImages = new List<UserControlBoxViewModel>(imageFiles.Count);
+                foreach (var image in imageFiles)
                 {
                     if (loadVersion != Volatile.Read(ref _workspaceLoadVersion))
                         break;
 
-                    var image = imageFiles[i];
                     var imageBox = new UserControlBoxViewModel();
                     imageBox.LoadImageIntoUserControlBox(image.Value.FilePath);
                     loadedImages.Add(imageBox);
-
-                    int completedImages = i + 1;
-                    int progressInterval = Math.Max(1, totalImages / 100);
-                    if (completedImages % progressInterval == 0 || completedImages == totalImages)
-                    {
-                        await Dispatcher.UIThread.InvokeAsync(() =>
-                        {
-                            if (loadVersion != _workspaceLoadVersion)
-                                return;
-
-                            ImageLoadingProgress = completedImages * 100d / totalImages;
-                            ImageLoadingStatus = $"Preparing images: {completedImages} / {totalImages}";
-                        });
-                    }
                 }
 
                 return loadedImages;
