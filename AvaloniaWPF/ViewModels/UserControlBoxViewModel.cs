@@ -551,7 +551,7 @@ public partial class UserControlBoxViewModel : ViewModelBase
         try
         {
             await Task.Delay(200);
-            using var bitmap = new Bitmap(ImagePath);
+            var bitmap = new Bitmap(ImagePath);
             await App.Clipboard!.SetBitmapAsync(bitmap);
         }
         finally
