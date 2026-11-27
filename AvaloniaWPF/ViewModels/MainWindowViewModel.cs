@@ -47,6 +47,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private CancellationTokenSource? _saveCts;
 
+    private int _workspaceLoadVersion;
+
     private static JsonConfig JsonConfigCached = new();
 
 
@@ -70,11 +72,6 @@ public partial class MainWindowViewModel : ViewModelBase
             LeftButtonsEnabled = false;
         }
 
-
-        if (!string.IsNullOrEmpty(JsonConfigCached.SelectedWorkSpace?.DirectoryPath))
-        {
-            LoadImagesFromPath(JsonConfigCached.SelectedWorkSpace.DirectoryPath);
-        }
 
         _screenshotWatcher = new NewScreenshotWatcher(this);
         _screenshotWatcher.StartWatchingPictures();
@@ -113,7 +110,7 @@ public partial class MainWindowViewModel : ViewModelBase
             await configWorkSpaceWindow.ShowDialog(owner);
 
         if (SelectedWorkSpace != null)
-            LoadImagesFromPath(SelectedWorkSpace.DirectoryPath); // Load images from the new path
+            _ = LoadImagesFromPathAsync(SelectedWorkSpace.DirectoryPath);
         SaveConfigFromGui();
     }
 
@@ -146,7 +143,7 @@ public partial class MainWindowViewModel : ViewModelBase
         }
         else
         {
-            LoadImagesFromPath(SelectedWorkSpace.DirectoryPath); // Load images from the new path
+            _ = LoadImagesFromPathAsync(SelectedWorkSpace.DirectoryPath);
         }
 
         SaveConfigFromGui();
@@ -292,8 +289,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         if (!string.IsNullOrEmpty(SelectedWorkSpace?.DirectoryPath))
         {
-            // Load Images into the MainWindow's User Controls
-            LoadImagesFromPath(SelectedWorkSpace.DirectoryPath);
+            _ = LoadImagesFromPathAsync(SelectedWorkSpace.DirectoryPath);
         }
     }
 
@@ -351,18 +347,32 @@ public partial class MainWindowViewModel : ViewModelBase
         return jsonConfig;
     }
 
-    private void LoadImagesFromPath(string path)
+    private async Task LoadImagesFromPathAsync(string path)
     {
-        Dictionary<string, ImageInfo> imagesDict = ImageLoader.GetImages(path);
-        ImageBoxUserControlList = [];
+        int loadVersion = Interlocked.Increment(ref _workspaceLoadVersion);
 
-        foreach (KeyValuePair<string, ImageInfo> img in imagesDict
-                     .OrderByDescending(x => File.GetLastWriteTime(Path.Combine(path, x.Key))))
+        try
         {
-            var imgBoxUc = new UserControlBoxViewModel();
-            imgBoxUc.LoadImageIntoUserControlBox(Path.Combine(path, img.Key));
+            List<UserControlBoxViewModel> images = await Task.Run(() =>
+                ImageLoader.GetImages(path)
+                    .OrderByDescending(image => File.GetLastWriteTime(image.Value.FilePath))
+                    .Select(image =>
+                    {
+                        var imageBox = new UserControlBoxViewModel();
+                        imageBox.LoadImageIntoUserControlBox(image.Value.FilePath);
+                        return imageBox;
+                    })
+                    .ToList());
 
-            ImageBoxUserControlList.Add(imgBoxUc);
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                if (loadVersion == _workspaceLoadVersion)
+                    ImageBoxUserControlList = new ObservableCollection<UserControlBoxViewModel>(images);
+            });
+        }
+        catch (Exception ex)
+        {
+            LoggingWithSerilog.Logger($"Failed to load images from workspace: {path}", ex);
         }
     }
 

@@ -7,4 +7,4 @@ Exec=PicPad
 Icon=com.mparry96.PicPad
 Terminal=false
 Categories=Graphics;Utility;
-StartupNotify=true
+StartupNotify=false
