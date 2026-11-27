@@ -76,6 +76,24 @@ public static class ThumbnailCache
         }
     }
 
+    public static void Invalidate(string path)
+    {
+        string key = Path.GetFullPath(path);
+
+        lock (CacheLock)
+        {
+            if (!Entries.Remove(key, out LinkedListNode<CacheEntry>? node))
+                return;
+
+            CacheEntry entry = node.Value;
+            LeastRecentlyUsed.Remove(node);
+            entry.IsCached = false;
+            _cachedBytes -= entry.ByteSize;
+            if (entry.ReferenceCount == 0)
+                entry.Bitmap.Dispose();
+        }
+    }
+
     private static CacheEntry? AcquireCachedEntry(string key)
     {
         lock (CacheLock)

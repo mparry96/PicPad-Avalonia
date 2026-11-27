@@ -508,6 +508,8 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
         if (ImageInfoThisUserControlBox != null)
         {
+            ThumbnailCache.Invalidate(destinationPath);
+
             ObservableCollection<string> editOptions =
                 Helper.PopulateEditVersionsComboBox.PopulateFromFile(
                     ImageInfoThisUserControlBox);
@@ -520,8 +522,12 @@ public partial class UserControlBoxViewModel : ViewModelBase
             string editVersion =
                 editedFileName.Split('_').Last();
 
+            bool selectedVersionUnchanged = SelectedEditVersion == editVersion;
             SelectedEditVersion = editVersion;
             ImagePath = destinationPath;
+
+            if (selectedVersionUnchanged)
+                ReloadThumbnailIfActive();
         }
 
         // Keep the original last modified date behaviour
