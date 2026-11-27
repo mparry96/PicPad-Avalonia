@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -51,6 +52,12 @@ public partial class UserControlBoxViewModel : ViewModelBase
 
     public DateTime ImageLastModified { get; set; }
 
+    private CancellationTokenSource? _thumbnailLoadCts;
+    private ThumbnailCache.ThumbnailLease? _thumbnailLease;
+    private int _thumbnailRequestVersion;
+    private bool _editVersionsLoaded;
+    private bool _thumbnailActive;
+
     #endregion
 
     #region Constructor
@@ -70,20 +77,88 @@ public partial class UserControlBoxViewModel : ViewModelBase
     public void LoadImageIntoUserControlBox(string imagePath)
     {
         ImagePath = imagePath;
-        SelectedImage = new Bitmap(imagePath);
         ImageLastModified = File.GetCreationTime(imagePath);
 
+        SelectedEditVersion = "Original";
         ImageInfoThisUserControlBox = new ImageInfo()
         {
             FilePath = imagePath
         };
-
-        SelectedEditVersion = EditVersionsCombobox?[0];
+        EditVersionsCombobox = ["Original"];
+        _editVersionsLoaded = false;
         ImageNameWithoutExtension = ImageInfoThisUserControlBox.ImageNameWithoutExtension;
+    }
 
-        ObservableCollection<string> editOptions
-            = Helper.PopulateEditVersionsComboBox.PopulateFromFile(ImageInfoThisUserControlBox);
-        EditVersionsCombobox = editOptions;
+    public async Task LoadThumbnailAsync()
+    {
+        _thumbnailActive = true;
+        var cancellation = new CancellationTokenSource();
+        CancellationTokenSource? previous = Interlocked.Exchange(ref _thumbnailLoadCts, cancellation);
+        previous?.Cancel();
+        int requestVersion = Interlocked.Increment(ref _thumbnailRequestVersion);
+        string imagePath = ImagePath;
+
+        try
+        {
+            if (!_editVersionsLoaded && ImageInfoThisUserControlBox != null)
+            {
+                ObservableCollection<string> editOptions = await Task.Run(
+                    () => Helper.PopulateEditVersionsComboBox.PopulateFromFile(ImageInfoThisUserControlBox),
+                    cancellation.Token);
+
+                await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    if (requestVersion != _thumbnailRequestVersion || cancellation.IsCancellationRequested)
+                        return;
+
+                    EditVersionsCombobox = editOptions;
+                    _editVersionsLoaded = true;
+                });
+            }
+
+            ThumbnailCache.ThumbnailLease lease =
+                await ThumbnailCache.AcquireAsync(imagePath, cancellation.Token);
+            bool leaseAccepted = false;
+
+            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                if (requestVersion != _thumbnailRequestVersion || cancellation.IsCancellationRequested)
+                    return;
+
+                ThumbnailCache.ThumbnailLease? previousLease = _thumbnailLease;
+                _thumbnailLease = lease;
+                SelectedImage = lease.Bitmap;
+                previousLease?.Dispose();
+                leaseAccepted = true;
+            });
+
+            if (!leaseAccepted)
+                lease.Dispose();
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+        }
+        catch (Exception ex)
+        {
+            LoggingWithSerilog.Logger($"Failed to load image thumbnail: {imagePath}", ex);
+        }
+        finally
+        {
+            Interlocked.CompareExchange(ref _thumbnailLoadCts, null, cancellation);
+            cancellation.Dispose();
+        }
+    }
+
+    public void UnloadThumbnail()
+    {
+        _thumbnailActive = false;
+        Interlocked.Increment(ref _thumbnailRequestVersion);
+        CancellationTokenSource? cancellation = Interlocked.Exchange(ref _thumbnailLoadCts, null);
+        cancellation?.Cancel();
+
+        SelectedImage = null;
+        _thumbnailLease?.Dispose();
+        _thumbnailLease = null;
     }
 
 
@@ -156,16 +231,22 @@ public partial class UserControlBoxViewModel : ViewModelBase
                     $"{ImageInfoThisUserControlBox.ImageNameWithoutExtension}_{value}{ImageInfoThisUserControlBox.Extension}");
 
                 ImagePath = pathToImageToLoad;
-                SelectedImage = new Bitmap(pathToImageToLoad);
+                ReloadThumbnailIfActive();
             }
 
             if (value.Contains("Original"))
             {
                 DisableNameChanges = false;
                 ImagePath = ImageInfoThisUserControlBox.FilePath;
-                SelectedImage = new Bitmap(ImageInfoThisUserControlBox.FilePath);
+                ReloadThumbnailIfActive();
             }
         }
+    }
+
+    private void ReloadThumbnailIfActive()
+    {
+        if (_thumbnailActive)
+            _ = LoadThumbnailAsync();
     }
 
     #endregion
@@ -454,16 +535,22 @@ public partial class UserControlBoxViewModel : ViewModelBase
     [RelayCommand]
     public async Task CopyCommand()
     {
-        if (SelectedImage == null)
+        if (string.IsNullOrWhiteSpace(ImagePath) || !File.Exists(ImagePath))
             return;
 
         var desktop = (IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!;
         desktop.MainWindow?.Cursor = new Cursor(StandardCursorType.Wait);
 
-        await Task.Delay(200);
-        await App.Clipboard!.SetBitmapAsync(SelectedImage);
-
-        desktop.MainWindow?.Cursor = new Cursor(StandardCursorType.Arrow);
+        try
+        {
+            await Task.Delay(200);
+            using var bitmap = new Bitmap(ImagePath);
+            await App.Clipboard!.SetBitmapAsync(bitmap);
+        }
+        finally
+        {
+            desktop.MainWindow?.Cursor = new Cursor(StandardCursorType.Arrow);
+        }
     }
 
     [RelayCommand]

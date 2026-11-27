@@ -13,4 +13,11 @@ Global
 		{C7DD0908-5534-4D7C-9556-EEEBDBF99586}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C7DD0908-5534-4D7C-9556-EEEBDBF99586}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
+	GlobalSection(RiderSharedRunConfigurations) = postSolution
+		File = com.mparry96.PicPad\build-dir\var\run\timeshift\12837\backup\home\mparry\.local\share\Trash\files\Quick-FreeRDP-Avalonia\.run\Publish Quick-FreeRDP to folder.run.xml
+		File = com.mparry96.PicPad\build-dir\var\run\timeshift\12837\backup\home\mparry\Active Code\Quick-FreeRDP-Avalonia\.run\Publish Quick-FreeRDP to folder.run.xml
+		File = com.mparry96.PicPad\build-dir\var\run\timeshift\12837\backup\home\mparry\Active Code\Customer-Workflow\WorkerServiceCreateSapCustomer\Properties\PublishProfiles\Publish SapService.run.xml
+		File = com.mparry96.PicPad\build-dir\var\run\timeshift\12837\backup\home\mparry\Active Code\Email-Sending-Serivce\WorkerService\Properties\PublishProfiles\Publish EmailService.run.xml
+		File = com.mparry96.PicPad\build-dir\var\run\timeshift\12837\backup\home\mparry\Active Code\PicPad-Avalonia\.run\Publish AvaloniaWPF to folder.run.xml
+	EndGlobalSection
 EndGlobal

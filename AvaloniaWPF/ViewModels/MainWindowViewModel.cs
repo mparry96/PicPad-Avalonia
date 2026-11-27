@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -25,13 +26,15 @@ namespace AvaloniaWPF.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
-    private static readonly TimeSpan MinimumLoadingScreenDuration = TimeSpan.FromMilliseconds(600);
+    private static readonly TimeSpan MinimumLoadingScreenDuration = TimeSpan.FromMilliseconds(1000);
 
     [ObservableProperty] private double windowWidth = 980;
 
     [ObservableProperty] private double windowHeight = 800;
 
     [ObservableProperty] private ObservableCollection<UserControlBoxViewModel>? imageBoxUserControlList;
+
+    [ObservableProperty] private ObservableCollection<ImageRowViewModel> imageRows = [];
 
     [ObservableProperty] private bool showIntroMessage = false;
 
@@ -273,6 +276,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     partial void OnItemsPerRowChanged(int value)
     {
+        RebuildImageRows();
         ScheduleSave();
     }
 
@@ -312,6 +316,44 @@ public partial class MainWindowViewModel : ViewModelBase
     partial void OnIsLoadingImagesChanged(bool value)
     {
         OnPropertyChanged(nameof(ImageListVisible));
+    }
+
+    partial void OnImageBoxUserControlListChanged(
+        ObservableCollection<UserControlBoxViewModel>? oldValue,
+        ObservableCollection<UserControlBoxViewModel>? newValue)
+    {
+        if (oldValue != null)
+            oldValue.CollectionChanged -= OnImageBoxUserControlListCollectionChanged;
+        if (newValue != null)
+            newValue.CollectionChanged += OnImageBoxUserControlListCollectionChanged;
+
+        RebuildImageRows();
+    }
+
+    private void OnImageBoxUserControlListCollectionChanged(
+        object? sender,
+        NotifyCollectionChangedEventArgs e)
+    {
+        RebuildImageRows();
+    }
+
+    private void RebuildImageRows()
+    {
+        var rows = new ObservableCollection<ImageRowViewModel>();
+        if (ImageBoxUserControlList != null)
+        {
+            int columns = Math.Max(1, ItemsPerRow);
+            for (int i = 0; i < ImageBoxUserControlList.Count; i += columns)
+            {
+                var rowImages = new ObservableCollection<UserControlBoxViewModel>();
+                int rowEnd = Math.Min(i + columns, ImageBoxUserControlList.Count);
+                for (int imageIndex = i; imageIndex < rowEnd; imageIndex++)
+                    rowImages.Add(ImageBoxUserControlList[imageIndex]);
+                rows.Add(new ImageRowViewModel(rowImages, columns));
+            }
+        }
+
+        ImageRows = rows;
     }
 
 
@@ -402,7 +444,7 @@ public partial class MainWindowViewModel : ViewModelBase
                     if (loadVersion != _workspaceLoadVersion)
                         return;
 
-                    ImageLoadingStatus = $"Loading images: 0 / {totalImages}";
+                    ImageLoadingStatus = $"Preparing images: 0 / {totalImages}";
                 });
 
                 var loadedImages = new List<UserControlBoxViewModel>(totalImages);
@@ -417,16 +459,18 @@ public partial class MainWindowViewModel : ViewModelBase
                     loadedImages.Add(imageBox);
 
                     int completedImages = i + 1;
-                    await Dispatcher.UIThread.InvokeAsync(() =>
+                    int progressInterval = Math.Max(1, totalImages / 100);
+                    if (completedImages % progressInterval == 0 || completedImages == totalImages)
                     {
-                        if (loadVersion != _workspaceLoadVersion)
-                            return;
+                        await Dispatcher.UIThread.InvokeAsync(() =>
+                        {
+                            if (loadVersion != _workspaceLoadVersion)
+                                return;
 
-                        ImageLoadingProgress = totalImages == 0
-                            ? 100
-                            : completedImages * 100d / totalImages;
-                        ImageLoadingStatus = $"Loading images: {completedImages} / {totalImages}";
-                    });
+                            ImageLoadingProgress = completedImages * 100d / totalImages;
+                            ImageLoadingStatus = $"Preparing images: {completedImages} / {totalImages}";
+                        });
+                    }
                 }
 
                 return loadedImages;

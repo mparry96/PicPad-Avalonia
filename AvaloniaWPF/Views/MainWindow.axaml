@@ -195,41 +195,61 @@
                     </Viewbox>
 
 
-                    <!--ImageBoxUserControlList in a wrap-panel , in a scroll viewer-->
-                    <ScrollViewer x:Name="MyScrollViewer"
-                                  IsVisible="{Binding ImageListVisible}"
-                                  VerticalScrollBarVisibility="Visible"
-                                  AllowAutoHide="False"
-                                  HorizontalScrollBarVisibility="Disabled">
+                    <ListBox x:Name="MyScrollViewer"
+                             IsVisible="{Binding ImageListVisible}"
+                             ItemsSource="{Binding ImageRows}"
+                             Margin="10,10,24,20"
+                             BorderThickness="0"
+                             Background="Transparent"
+                             ScrollViewer.VerticalScrollBarVisibility="Visible"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.AllowAutoHide="False">
+                        <ListBox.Styles>
+                            <Style Selector="ListBoxItem">
+                                <Setter Property="Template">
+                                    <ControlTemplate>
+                                        <ContentPresenter Content="{TemplateBinding Content}"
+                                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                    </ControlTemplate>
+                                </Setter>
+                            </Style>
+                        </ListBox.Styles>
 
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel CacheLength="2" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
 
-                        <ItemsControl ItemsSource="{Binding ImageBoxUserControlList}"
-                                      Margin="10,10,24,20"> <!--Margin bottom is for Small space after scrolling to end -->
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <UniformGrid Columns="{Binding ItemsPerRow}"
-                                                 VerticalAlignment="Top"
-                                                 ColumnSpacing="24"
-                                                 RowSpacing="20" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <views:UserControlBox />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-
-
-                    </ScrollViewer>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <ItemsControl ItemsSource="{Binding Images}"
+                                              Margin="0,0,0,20">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="{Binding Columns}"
+                                                         VerticalAlignment="Top"
+                                                         ColumnSpacing="24" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <views:UserControlBox />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
 
                     <StackPanel IsVisible="{Binding IsLoadingImages}"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
                                 Spacing="12"
                                 Width="320">
-                        <TextBlock Text="Loading workspace images..."
+                        <TextBlock Text="Preparing workspace images..."
                                    Foreground="White"
                                    FontSize="20"
                                    HorizontalAlignment="Center" />

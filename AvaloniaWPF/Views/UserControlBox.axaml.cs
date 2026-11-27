@@ -6,9 +6,37 @@ namespace AvaloniaWPF.Views;
 
 public partial class UserControlBox : UserControl
 {
+    private bool _isOnVisualTree;
+    private UserControlBoxViewModel? _activeViewModel;
+
     public UserControlBox()
     {
         InitializeComponent();
+        AttachedToVisualTree += (_, _) =>
+        {
+            _isOnVisualTree = true;
+            UpdateActiveViewModel();
+        };
+        DetachedFromVisualTree += (_, _) =>
+        {
+            _isOnVisualTree = false;
+            UpdateActiveViewModel();
+        };
+        DataContextChanged += (_, _) => UpdateActiveViewModel();
+    }
+
+    private void UpdateActiveViewModel()
+    {
+        UserControlBoxViewModel? viewModel = _isOnVisualTree
+            ? DataContext as UserControlBoxViewModel
+            : null;
+        if (ReferenceEquals(viewModel, _activeViewModel))
+            return;
+
+        _activeViewModel?.UnloadThumbnail();
+        _activeViewModel = viewModel;
+        if (viewModel != null)
+            _ = viewModel.LoadThumbnailAsync();
     }
 
     private void Edit_OnPointerEntered(object? sender, PointerEventArgs e)
