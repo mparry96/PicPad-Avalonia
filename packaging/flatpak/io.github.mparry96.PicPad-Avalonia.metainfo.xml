@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.mparry96.PicPad_Avalonia</id>
+  <id>io.github.mparry96.PicPad-Avalonia</id>
   <name>PicPad</name>
   <summary>Capture, organize, and annotate screenshots</summary>
   <metadata_license>CC0-1.0</metadata_license>
@@ -11,8 +11,8 @@
   <description>
     <p>PicPad is a picture notepad for capturing and organizing screenshots. Browse image workspaces, keep related edits together, and add annotations to images.</p>
   </description>
-  <launchable type="desktop-id">io.github.mparry96.PicPad_Avalonia.desktop</launchable>
-  <icon type="stock">io.github.mparry96.PicPad_Avalonia</icon>
+  <launchable type="desktop-id">io.github.mparry96.PicPad-Avalonia.desktop</launchable>
+  <icon type="stock">io.github.mparry96.PicPad-Avalonia</icon>
   <content_rating type="oars-1.1"/>
   <url type="homepage">https://github.com/mparry96</url>
   <categories>

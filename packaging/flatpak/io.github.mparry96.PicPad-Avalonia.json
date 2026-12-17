@@ -1,5 +1,5 @@
 {
-  "id": "io.github.mparry96.PicPad_Avalonia",
+  "id": "io.github.mparry96.PicPad-Avalonia",
   "runtime": "org.gnome.Platform",
   "runtime-version": "50",
   "sdk": "org.gnome.Sdk",
@@ -48,7 +48,7 @@
         }
       },
       "build-commands": [
-        "dotnet publish Pinta/Pinta.csproj --configuration Release --runtime \"$DOTNET_RUNTIME_ID\" --self-contained true --property:TargetFramework=net8.0 --source nuget-sources --output /app/lib/io.github.mparry96.PicPad_Avalonia/Pinta"
+        "dotnet publish Pinta/Pinta.csproj --configuration Release --runtime \"$DOTNET_RUNTIME_ID\" --self-contained true --property:TargetFramework=net8.0 --source nuget-sources --output /app/lib/io.github.mparry96.PicPad-Avalonia/Pinta"
       ],
       "sources": [
         {
@@ -65,12 +65,12 @@
       "name": "picpad",
       "buildsystem": "simple",
       "build-commands": [
-        "dotnet publish PicPad/PicPad.csproj --configuration Release --runtime \"$DOTNET_RUNTIME_ID\" --self-contained true --property:PublishSingleFile=true --source nuget-sources --output /app/lib/io.github.mparry96.PicPad_Avalonia",
+        "dotnet publish PicPad/PicPad.csproj --configuration Release --runtime \"$DOTNET_RUNTIME_ID\" --self-contained true --property:PublishSingleFile=true --source nuget-sources --output /app/lib/io.github.mparry96.PicPad-Avalonia",
         "install -d /app/bin",
-        "ln -s ../lib/io.github.mparry96.PicPad_Avalonia/PicPad /app/bin/PicPad",
-        "install -Dm644 packaging/flatpak/io.github.mparry96.PicPad_Avalonia.desktop /app/share/applications/io.github.mparry96.PicPad_Avalonia.desktop",
-        "install -Dm644 packaging/flatpak/io.github.mparry96.PicPad_Avalonia.metainfo.xml /app/share/metainfo/io.github.mparry96.PicPad_Avalonia.metainfo.xml",
-        "install -Dm644 packaging/flatpak/io.github.mparry96.PicPad_Avalonia-512.png /app/share/icons/hicolor/512x512/apps/io.github.mparry96.PicPad_Avalonia.png"
+        "ln -s ../lib/io.github.mparry96.PicPad-Avalonia/PicPad /app/bin/PicPad",
+        "install -Dm644 packaging/flatpak/io.github.mparry96.PicPad-Avalonia.desktop /app/share/applications/io.github.mparry96.PicPad-Avalonia.desktop",
+        "install -Dm644 packaging/flatpak/io.github.mparry96.PicPad-Avalonia.metainfo.xml /app/share/metainfo/io.github.mparry96.PicPad-Avalonia.metainfo.xml",
+        "install -Dm644 packaging/flatpak/io.github.mparry96.PicPad-Avalonia-512.png /app/share/icons/hicolor/512x512/apps/io.github.mparry96.PicPad-Avalonia.png"
       ],
       "sources": [
         {

@@ -12,31 +12,31 @@ Local
 /home/{username}/.local/share/PicPad-Avalonia
 
 Flatpak  
-/home/{username}/.var/app/io.github.mparry96.PicPad_Avalonia/data/PicPad-Avalonia
+/home/{username}/.var/app/io.github.mparry96.PicPad-Avalonia/data/PicPad-Avalonia
 
 
 ## Flatpak build instructions
 
 Build (run from the location .../packaging/flatpak)  
 ```
-flatpak run --command=flathub-build org.flatpak.Builder --install io.github.mparry96.PicPad_Avalonia.json
+flatpak run --command=flathub-build org.flatpak.Builder --install io.github.mparry96.PicPad-Avalonia.json
 ```
 
 The Flathub Builder wrapper already uses `--force-clean`. If a local build fails
 while mounting with `rofiles-fuse`, retry with this local workaround:
 ```
-flatpak run --command=flathub-build org.flatpak.Builder --disable-rofiles-fuse --install io.github.mparry96.PicPad_Avalonia.json
+flatpak run --command=flathub-build org.flatpak.Builder --disable-rofiles-fuse --install io.github.mparry96.PicPad-Avalonia.json
 ```
 This workaround is for local FUSE setup issues; it is not required for Flathub builds.
 
 Run PicPad from terminal  
 ```bash
-flatpak run io.github.mparry96.PicPad_Avalonia
+flatpak run io.github.mparry96.PicPad-Avalonia
 ```
 
 Uninstall
 ```bash
-flatpak uninstall io.github.mparry96.PicPad_Avalonia
+flatpak uninstall io.github.mparry96.PicPad-Avalonia
 ```
 
 
