@@ -74,8 +74,9 @@
       ],
       "sources": [
         {
-          "type": "dir",
-          "path": "../.."
+          "type": "git",
+          "url": "https://github.com/mparry96/PicPad-Avalonia.git",
+          "commit": "b2b690cc838bee53e2f1eb6e2d25d295f43ffc79"
         }
       ]
     }
