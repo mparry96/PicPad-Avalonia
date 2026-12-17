@@ -8,10 +8,10 @@ https://apps.microsoft.com/detail/9nk0kgskrhps?ocid=webpdpshare
 
 ## Configuration & Log Paths
 
-Local  
+Local    
 /home/{username}/.local/share/PicPad-Avalonia
 
-Flatpack  
+Flatpak  
 /home/{username}/.var/app/com.mparry96.PicPad/data/PicPad-Avalonia
 
 
