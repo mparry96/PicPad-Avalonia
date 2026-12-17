@@ -17,10 +17,17 @@ Flatpak
 
 ## Flatpak build instructions
 
-Install (run from the location .../packaging/flatpak)  
+Build (run from the location .../packaging/flatpak)  
 ```
-flatpak-builder --force-clean --user --install-deps-from=flathub --install build-dir io.github.mparry96.PicPad_Avalonia.json
+flatpak run --command=flathub-build org.flatpak.Builder --install io.github.mparry96.PicPad_Avalonia.json
 ```
+
+The Flathub Builder wrapper already uses `--force-clean`. If a local build fails
+while mounting with `rofiles-fuse`, retry with this local workaround:
+```
+flatpak run --command=flathub-build org.flatpak.Builder --disable-rofiles-fuse --install io.github.mparry96.PicPad_Avalonia.json
+```
+This workaround is for local FUSE setup issues; it is not required for Flathub builds.
 
 Run PicPad from terminal  
 ```bash
