@@ -1,0 +1,104 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PicPad.App"
+             xmlns:local="using:PicPad"
+             RequestedThemeVariant="Default">
+    <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+
+
+    <Application.DataTemplates>
+        <local:ViewLocator />
+    </Application.DataTemplates>
+
+
+    <TrayIcon.Icons>
+        <TrayIcons>
+            <TrayIcon
+                Icon="/Assets/Iris.ico"
+                ToolTipText="PicPad">
+
+                <TrayIcon.Menu>
+                    <NativeMenu>
+                        <NativeMenuItem Header="Snip"
+                                        Click="Snip_OnClick"/> 
+                        <NativeMenuItem Header="Show" 
+                                        Click="Show_OnClick" />
+                 
+                        <NativeMenuItemSeparator />
+                        <NativeMenuItem Header="Exit" 
+                                        Click="Exit_OnClick"/>
+                    </NativeMenu>
+                </TrayIcon.Menu>
+
+            </TrayIcon>
+        </TrayIcons>
+    </TrayIcon.Icons>
+
+    <Application.Styles>
+
+        <FluentTheme />
+
+        <!-- Buttons on MainWindow-->
+        <Style Selector="Button.newButton">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border
+                        Name="CustomBorder"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="4"
+                        Opacity="0.9"
+                        Margin="10,0">
+
+                        <ContentPresenter
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <Style Selector="Button.newButton:pointerover /template/ Border#CustomBorder">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+
+        <!--Radio Buttons on EditWindow -->
+
+        <Style Selector="RadioButton.NewCustomRadioButton">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="CustomBorder"
+                            Width="44"
+                            Margin="10,0,10,0"
+                            BorderBrush="White"
+                            BorderThickness="0"
+                            CornerRadius="4"
+                            Cursor="Hand"
+                            Background="{TemplateBinding Background}"
+                            Opacity="0.7">
+
+                        <Viewbox Margin="7">
+                            <ContentPresenter Content="{TemplateBinding Content}" />
+                        </Viewbox>
+
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <!-- IsChecked -->
+        <Style Selector="RadioButton.NewCustomRadioButton:checked /template/ Border#CustomBorder">
+            <Setter Property="Background" Value="Aqua" />
+        </Style>
+
+        <!-- Mouse over -->
+        <Style Selector="RadioButton.NewCustomRadioButton:pointerover /template/ Border#CustomBorder">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+
+    </Application.Styles>
+
+
+</Application>

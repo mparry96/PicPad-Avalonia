@@ -1,0 +1,14 @@
+using System.Collections.ObjectModel;
+
+namespace PicPad.Models;
+
+public class JsonConfig
+{
+    public MainWindowResolution? WindowResolution { get; set; }
+    public int ItemsPerRow { get; set; } = 3;
+    public WorkSpaceComboBox? SelectedWorkSpace { get; set; }
+    public ObservableCollection<WorkSpaceComboBox>? WorkSpaces { get; set; }
+    
+    
+}
+

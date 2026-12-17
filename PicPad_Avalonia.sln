@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AvaloniaWPF", "AvaloniaWPF\AvaloniaWPF.csproj", "{C7DD0908-5534-4D7C-9556-EEEBDBF99586}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PicPad", "PicPad\PicPad.csproj", "{C7DD0908-5534-4D7C-9556-EEEBDBF99586}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -24,5 +24,8 @@ Global
 		File = com.mparry96.PicPad\.flatpak-builder\cache\objects\54\2b14975bb28ba3a0b02b1145c19f9a4ee911e95e586e3b6897687530139e5f.file\timeshift\12837\backup\home\mparry\Active Code\Customer-Workflow\WorkerServiceCreateSapCustomer\Properties\PublishProfiles\Publish SapService.run.xml
 		File = com.mparry96.PicPad\.flatpak-builder\cache\objects\54\2b14975bb28ba3a0b02b1145c19f9a4ee911e95e586e3b6897687530139e5f.file\timeshift\12837\backup\home\mparry\Active Code\Email-Sending-Serivce\WorkerService\Properties\PublishProfiles\Publish EmailService.run.xml
 		File = com.mparry96.PicPad\.flatpak-builder\cache\objects\54\2b14975bb28ba3a0b02b1145c19f9a4ee911e95e586e3b6897687530139e5f.file\timeshift\12837\backup\home\mparry\.local\share\Trash\files\Quick-FreeRDP-Avalonia\.run\Publish Quick-FreeRDP to folder.run.xml
+		File = com.mparry96.PicPad\.flatpak-builder\build\picpad-1\.flatpak-builder\build\picpad-1\.run\Publish AvaloniaWPF to folder.run.xml
+		File = com.mparry96.PicPad\.flatpak-builder\build\picpad-1\.run\Publish AvaloniaWPF to folder.run.xml
+		File = .flatpak-builder\build\picpad-1\.run\Publish PicPad to folder.run.xml
 	EndGlobalSection
 EndGlobal

@@ -1,8 +1,0 @@
----Install
-flatpak-builder --force-clean --user --install-deps-from=flathub --install build-dir com.mparry96.PicPad.json
-
-Run PicPad:
-flatpak run com.mparry96.PicPad
-
----Uninstall
-flatpak uninstall com.mparry96.PicPad
