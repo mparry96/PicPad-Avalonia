@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=PicPad
+GenericName=Screenshot and Image Manager
+Comment=Capture, organize, and annotate screenshots
+Exec=PicPad
+Icon=io.github.mparry96.PicPad_Avalonia
+Terminal=false
+Categories=Graphics;Utility;
+StartupNotify=false
