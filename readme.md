@@ -1,3 +1,9 @@
+## About
+PicPad is a screenshot management tool for Linux.
+It allows for quick and easy creation and annotation of screenshots.
+
+It is the modernised Linux version of this windows program I originally created.
+https://apps.microsoft.com/detail/9nk0kgskrhps?ocid=webpdpshare
 
 
 ## Configuration & Log Paths
