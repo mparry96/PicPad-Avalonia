@@ -65,17 +65,17 @@
       "name": "picpad",
       "buildsystem": "simple",
       "build-commands": [
-        "dotnet publish AvaloniaWPF/AvaloniaWPF.csproj --configuration Release --runtime \"$DOTNET_RUNTIME_ID\" --self-contained true --property:PublishSingleFile=true --output /app/lib/com.mparry96.PicPad",
+        "dotnet publish PicPad/PicPad.csproj --configuration Release --runtime \"$DOTNET_RUNTIME_ID\" --self-contained true --property:PublishSingleFile=true --output /app/lib/com.mparry96.PicPad",
         "install -d /app/bin",
-        "ln -s ../lib/com.mparry96.PicPad/AvaloniaWPF /app/bin/PicPad",
-        "install -Dm644 com.mparry96.PicPad/com.mparry96.PicPad.desktop /app/share/applications/com.mparry96.PicPad.desktop",
-        "install -Dm644 com.mparry96.PicPad/com.mparry96.PicPad.metainfo.xml /app/share/metainfo/com.mparry96.PicPad.metainfo.xml",
-        "install -Dm644 com.mparry96.PicPad/com.mparry96.PicPad-512.png /app/share/icons/hicolor/512x512/apps/com.mparry96.PicPad.png"
+        "ln -s ../lib/com.mparry96.PicPad/PicPad /app/bin/PicPad",
+        "install -Dm644 packaging/flatpak/com.mparry96.PicPad.desktop /app/share/applications/com.mparry96.PicPad.desktop",
+        "install -Dm644 packaging/flatpak/com.mparry96.PicPad.metainfo.xml /app/share/metainfo/com.mparry96.PicPad.metainfo.xml",
+        "install -Dm644 packaging/flatpak/com.mparry96.PicPad-512.png /app/share/icons/hicolor/512x512/apps/com.mparry96.PicPad.png"
       ],
       "sources": [
         {
           "type": "dir",
-          "path": ".."
+          "path": "../.."
         }
       ]
     }

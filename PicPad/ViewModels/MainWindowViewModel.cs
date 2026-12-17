@@ -49,9 +49,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private int itemsPerRow = 2;
     
     [ObservableProperty] private int delayValue = 0;
-
-    private readonly NewScreenshotWatcher? _screenshotWatcher; // keeps it alive at runtime
-
+    
     private CancellationTokenSource? _saveCts;
 
     private int _workspaceLoadVersion;
@@ -78,10 +76,6 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             LeftButtonsEnabled = false;
         }
-
-
-        _screenshotWatcher = new NewScreenshotWatcher(this);
-        _screenshotWatcher.StartWatchingPictures();
     }
 
     #region Relay Commands
@@ -161,49 +155,67 @@ public partial class MainWindowViewModel : ViewModelBase
         SaveConfigFromGui();
     }
 
-
+    
     [RelayCommand]
     public async Task SnipCommand()
     {
         if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
             return;
 
-        bool alreadyMinimized = false || desktop.MainWindow?.WindowState == WindowState.Minimized;
+        bool alreadyMinimized = desktop.MainWindow?.WindowState == WindowState.Minimized;
 
-        if (!alreadyMinimized)
+        try
         {
-            desktop.MainWindow?.Hide();
-            if (DelayValue < 1)
+            if (!alreadyMinimized)
             {
-                await Task.Delay(200); // Ensure window is actually hidden before taking screenshot
+                desktop.MainWindow?.Hide();
+
+                if (DelayValue < 1)
+                    await Task.Delay(200);
             }
-        }
-        
-        await Task.Delay(DelayValue * 1000); 
-        
-        // No longer using ydotoold to simulate key presses, this is better
-        Process.Start(new ProcessStartInfo
-        {
-            FileName = "gdbus",
-            Arguments =
-                "call --session " +
-                "--dest org.freedesktop.portal.Desktop " +
-                "--object-path /org/freedesktop/portal/desktop " +
-                "--method org.freedesktop.portal.Screenshot.Screenshot " +
-                "'' " +
-                "\"{'interactive': <true>}\"",
-            UseShellExecute = false
-        });
-        
 
-        if (!alreadyMinimized) // Don't show the window if already hidden when snip is taken (via tray or keyboard shortcut)
-        {
-            desktop.MainWindow?.Show();
-        }
+            await Task.Delay(Math.Max(0, DelayValue) * 1000);
 
-        // FYI, this would be the propper way to get a full screenshot for wayland, which then needs cropping to size 
-        // await ScreenCapture.FullyScrenShotCapture("/home/mparry/Active Code/FullScreenshot.png");
+            string? screenshotUri = await ScreenshotPortal.TakeScreenshotAsync();
+
+            if (string.IsNullOrWhiteSpace(screenshotUri))
+                return; // User cancelled
+
+            Console.WriteLine($"Screenshot URI: {screenshotUri}");
+
+            string? workspacePath = SelectedWorkSpace?.DirectoryPath;
+
+            if (string.IsNullOrWhiteSpace(workspacePath))
+                return;
+
+            Directory.CreateDirectory(workspacePath);
+
+            Uri uri = new(screenshotUri);
+
+            if (!uri.IsFile)
+                throw new NotSupportedException($"Unsupported screenshot URI: {screenshotUri}");
+
+            string sourcePath = uri.LocalPath;
+
+            string destinationPath = Path.Combine(
+                workspacePath,
+                $"SS {DateTime.Now:yyyy-MM-dd HH-mm-ss-fff}-{Guid.NewGuid():N}.png");
+
+            File.Copy(sourcePath, destinationPath);
+
+            await LoadImageToUi(destinationPath);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Screenshot error: {ex}");
+        }
+        finally
+        {
+            if (!alreadyMinimized)
+                desktop.MainWindow?.Show();
+        }
     }
+
 
     public async Task LoadImageToUi(string sourceImagePath)
     {
