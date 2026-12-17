@@ -12,24 +12,24 @@ Local
 /home/{username}/.local/share/PicPad-Avalonia
 
 Flatpak  
-/home/{username}/.var/app/com.mparry96.PicPad/data/PicPad-Avalonia
+/home/{username}/.var/app/io.github.mparry96.PicPad_Avalonia/data/PicPad-Avalonia
 
 
 ## Flatpak build instructions
 
 Install (run from the location .../packaging/flatpak)  
 ```
-flatpak-builder --force-clean --user --install-deps-from=flathub --install build-dir com.mparry96.PicPad.json
+flatpak-builder --force-clean --user --install-deps-from=flathub --install build-dir io.github.mparry96.PicPad_Avalonia.json
 ```
 
 Run PicPad from terminal  
 ```bash
-flatpak run com.mparry96.PicPad
+flatpak run io.github.mparry96.PicPad_Avalonia
 ```
 
 Uninstall
 ```bash
-flatpak uninstall com.mparry96.PicPad
+flatpak uninstall io.github.mparry96.PicPad_Avalonia
 ```
 
 

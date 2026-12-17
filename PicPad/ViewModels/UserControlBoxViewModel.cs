@@ -640,11 +640,11 @@ public partial class UserControlBoxViewModel : ViewModelBase
         };
 
         string? flatpakId = Environment.GetEnvironmentVariable("FLATPAK_ID");
-        bool isBundledFlatpak = flatpakId == "com.mparry96.PicPad";
+        bool isBundledFlatpak = flatpakId == "io.github.mparry96.PicPad_Avalonia";
 
         if (isBundledFlatpak)
         {
-            psi.FileName = "/app/lib/com.mparry96.PicPad/Pinta/Pinta";
+            psi.FileName = "/app/lib/io.github.mparry96.PicPad_Avalonia/Pinta/Pinta";
         }
         else if (string.IsNullOrEmpty(flatpakId))
         {

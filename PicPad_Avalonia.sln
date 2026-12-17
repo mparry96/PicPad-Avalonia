@@ -27,5 +27,15 @@ Global
 		File = com.mparry96.PicPad\.flatpak-builder\build\picpad-1\.flatpak-builder\build\picpad-1\.run\Publish AvaloniaWPF to folder.run.xml
 		File = com.mparry96.PicPad\.flatpak-builder\build\picpad-1\.run\Publish AvaloniaWPF to folder.run.xml
 		File = .flatpak-builder\build\picpad-1\.run\Publish PicPad to folder.run.xml
+		File = packaging\flatpak\build-dir\var\run\timeshift\22144\backup\home\mparry\.local\share\Trash\files\PicPad-Avalonia-old\.flatpak-builder\build\picpad-1\.run\Publish PicPad to folder.run.xml
+		File = packaging\flatpak\build-dir\var\run\timeshift\22144\backup\home\mparry\.local\share\Trash\files\Quick-FreeRDP-Avalonia.2\.run\Publish Quick-FreeRDP to folder.run.xml
+		File = packaging\flatpak\build-dir\var\run\timeshift\22144\backup\home\mparry\Active Code\PicPad-Avalonia\.run\Publish AvaloniaWPF to folder.run.xml
+		File = packaging\flatpak\build-dir\var\run\timeshift\22144\backup\home\mparry\.local\share\Trash\files\PicPad-Avalonia-old\.run\Publish AvaloniaWPF to folder.run.xml
+		File = packaging\flatpak\build-dir\var\run\timeshift\22144\backup\home\mparry\Active Code\Customer-Workflow\WorkerServiceCreateSapCustomer\Properties\PublishProfiles\Publish SapService.run.xml
+		File = packaging\flatpak\build-dir\var\run\timeshift\22144\backup\home\mparry\.local\share\Trash\files\Quick-FreeRDP-Avalonia\.run\Publish Quick-FreeRDP to folder.run.xml
+		File = packaging\flatpak\build-dir\var\run\timeshift\22144\backup\home\mparry\Active Code\Email-Sending-Serivce\WorkerService\Properties\PublishProfiles\Publish EmailService.run.xml
+		File = packaging\flatpak\build-dir\var\run\timeshift\22144\backup\home\mparry\Active Code\temp\PicPad-Avalonia\.run\Publish AvaloniaWPF to folder.run.xml
+		File = packaging\flatpak\build-dir\var\run\timeshift\22144\backup\home\mparry\.local\share\Trash\files\com.mparry96.PicPad\.flatpak-builder\build\picpad-1\.flatpak-builder\build\picpad-1\.run\Publish AvaloniaWPF to folder.run.xml
+		File = packaging\flatpak\build-dir\var\run\timeshift\22144\backup\home\mparry\.local\share\Trash\files\com.mparry96.PicPad\.flatpak-builder\build\picpad-1\.run\Publish AvaloniaWPF to folder.run.xml
 	EndGlobalSection
 EndGlobal
