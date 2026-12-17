@@ -1,34 +1,34 @@
-## About
-PicPad is a screenshot management tool for Linux.
-It allows for quick and easy creation and annotation of screenshots.
+## About 
+PicPad is a screenshot management tool for Linux.  
+It allows for quick and easy creation and annotation of screenshots.  
 
-It is the modernised Linux version of this windows program I originally created.
-https://apps.microsoft.com/detail/9nk0kgskrhps?ocid=webpdpshare
+It is the modernised Linux version of this windows program I originally created.  
+https://apps.microsoft.com/detail/9nk0kgskrhps?ocid=webpdpshare  
 
 
 ## Configuration & Log Paths
 
-Local
+Local  
 /home/mparry/.local/share/PicPad-Avalonia
 
-Flatpack
+Flatpack  
 /home/mparry/.var/app/com.mparry96.PicPad/data/PicPad-Avalonia
 
 
 ## Flatpak build instructions
 
-Install (run from the location .../packaging/flatpak) 
+Install (run from the location .../packaging/flatpak)  
 flatpak-builder --force-clean --user --install-deps-from=flathub --install build-dir com.mparry96.PicPad.json
 
-Run PicPad from terminal
+Run PicPad from terminal  
 flatpak run com.mparry96.PicPad
 
-Uninstall
+Uninstall  
 flatpak uninstall com.mparry96.PicPad
 
 
 ## Credits
 
-The editor this program opens is Pinta, full credit to it's developers
+The editor this program opens is Pinta, full credit to it's developers  
 https://github.com/PintaProject/Pinta
 
