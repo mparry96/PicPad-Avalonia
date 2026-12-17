@@ -17,9 +17,6 @@
   ],
   "build-options": {
     "append-path": "/usr/lib/sdk/dotnet10/bin",
-    "build-args": [
-      "--share=network"
-    ],
     "env": {
       "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
       "DOTNET_NOLOGO": "1",
@@ -50,7 +47,7 @@
         }
       },
       "build-commands": [
-        "dotnet publish Pinta/Pinta.csproj --configuration Release --runtime \"$DOTNET_RUNTIME_ID\" --self-contained true --property:TargetFramework=net8.0 --output /app/lib/io.github.mparry96.PicPad_Avalonia/Pinta"
+        "dotnet publish Pinta/Pinta.csproj --configuration Release --runtime \"$DOTNET_RUNTIME_ID\" --self-contained true --property:TargetFramework=net8.0 --source nuget-sources --output /app/lib/io.github.mparry96.PicPad_Avalonia/Pinta"
       ],
       "sources": [
         {
@@ -58,14 +55,16 @@
           "url": "https://github.com/PintaProject/Pinta.git",
           "tag": "3.1.2",
           "commit": "b3df1e579f6b3dd23193d2f6877deced20d8063b"
-        }
+        },
+        "pinta-nuget-x86_64.json",
+        "pinta-nuget-aarch64.json"
       ]
     },
     {
       "name": "picpad",
       "buildsystem": "simple",
       "build-commands": [
-        "dotnet publish PicPad/PicPad.csproj --configuration Release --runtime \"$DOTNET_RUNTIME_ID\" --self-contained true --property:PublishSingleFile=true --output /app/lib/io.github.mparry96.PicPad_Avalonia",
+        "dotnet publish PicPad/PicPad.csproj --configuration Release --runtime \"$DOTNET_RUNTIME_ID\" --self-contained true --property:PublishSingleFile=true --source nuget-sources --output /app/lib/io.github.mparry96.PicPad_Avalonia",
         "install -d /app/bin",
         "ln -s ../lib/io.github.mparry96.PicPad_Avalonia/PicPad /app/bin/PicPad",
         "install -Dm644 packaging/flatpak/io.github.mparry96.PicPad_Avalonia.desktop /app/share/applications/io.github.mparry96.PicPad_Avalonia.desktop",
@@ -77,7 +76,9 @@
           "type": "git",
           "url": "https://github.com/mparry96/PicPad-Avalonia.git",
           "commit": "b2b690cc838bee53e2f1eb6e2d25d295f43ffc79"
-        }
+        },
+        "picpad-nuget-x86_64.json",
+        "picpad-nuget-aarch64.json"
       ]
     }
   ]

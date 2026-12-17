@@ -32,6 +32,17 @@ Uninstall
 flatpak uninstall io.github.mparry96.PicPad_Avalonia
 ```
 
+The `*-nuget-*.json` files contain hash-pinned NuGet packages generated with
+[`flatpak-builder-tools`](https://github.com/flatpak/flatpak-builder-tools/tree/master/dotnet).
+Both projects restore from the local `nuget-sources` directory during the build. If
+project dependencies or publish settings change, regenerate the source lists for both
+`linux-x64` and `linux-arm64`. Include Pinta's `TargetFramework=net8.0` override and
+PicPad's `PublishSingleFile=true` and `SelfContained=true` properties when generating.
+
+Flatpak Builder downloads the declared package archives before building; the build
+itself restores and publishes without network access. A first build still needs network
+access to fetch uncached sources.
+
 
 ## Credits
 
