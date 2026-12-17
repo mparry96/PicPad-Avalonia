@@ -25,3 +25,10 @@ flatpak run com.mparry96.PicPad
 
 Uninstall
 flatpak uninstall com.mparry96.PicPad
+
+
+## Credits
+
+The editor this program opens is Pinta, full credit to it's developers
+https://github.com/PintaProject/Pinta
+
