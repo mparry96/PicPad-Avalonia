@@ -43,6 +43,10 @@ Flatpak Builder downloads the declared package archives before building; the bui
 itself restores and publishes without network access. A first build still needs network
 access to fetch uncached sources.
 
+The Flatpak does not get blanket access to the home directory. Workspace folders are
+selected through the desktop file chooser portal, and the Pictures permission is only
+needed for the temporary image used while editing with Pinta.
+
 
 ## Credits
 
