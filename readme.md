@@ -39,6 +39,8 @@ Uninstall
 flatpak uninstall io.github.mparry96.PicPad_Avalonia
 ```
 
+
+## Flatpak build information
 The `*-nuget-*.json` files contain hash-pinned NuGet packages generated with
 [`flatpak-builder-tools`](https://github.com/flatpak/flatpak-builder-tools/tree/master/dotnet).
 Both projects restore from the local `nuget-sources` directory during the build. If
@@ -57,6 +59,6 @@ needed for the temporary image used while editing with Pinta.
 
 ## Credits
 
-The editor this program opens is Pinta, full credit to it's developers  
+The image editor this program opens is Pinta, full credit to it's developers  
 https://github.com/PintaProject/Pinta
 
