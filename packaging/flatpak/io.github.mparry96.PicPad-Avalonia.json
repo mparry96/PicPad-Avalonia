@@ -69,7 +69,7 @@
         "ln -s ../lib/io.github.mparry96.PicPad-Avalonia/PicPad /app/bin/PicPad",
         "install -Dm644 packaging/flatpak/io.github.mparry96.PicPad-Avalonia.desktop /app/share/applications/io.github.mparry96.PicPad-Avalonia.desktop",
         "install -Dm644 packaging/flatpak/io.github.mparry96.PicPad-Avalonia.metainfo.xml /app/share/metainfo/io.github.mparry96.PicPad-Avalonia.metainfo.xml",
-        "install -Dm644 packaging/flatpak/io.github.mparry96.PicPad-Avalonia-512.png /app/share/icons/hicolor/512x512/apps/io.github.mparry96.PicPad-Avalonia.png"
+        "install -Dm644 assets/flatpak/io.github.mparry96.PicPad-Avalonia-512.png /app/share/icons/hicolor/512x512/apps/io.github.mparry96.PicPad-Avalonia.png"
       ],
       "sources": [
         {
