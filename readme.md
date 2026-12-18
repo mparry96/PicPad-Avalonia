@@ -29,6 +29,16 @@ flatpak run --command=flathub-build org.flatpak.Builder --disable-rofiles-fuse -
 ```
 This workaround is for local FUSE setup issues; it is not required for Flathub builds.
 
+Run the Flathub manifest linter (from `packaging/flatpak`):
+```
+flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest io.github.mparry96.PicPad-Avalonia.json
+```
+
+After building, run the repository linter:
+```
+flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo repo
+```
+
 Run PicPad from terminal  
 ```bash
 flatpak run io.github.mparry96.PicPad-Avalonia

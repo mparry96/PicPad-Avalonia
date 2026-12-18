@@ -75,8 +75,8 @@
         {
           "type": "git",
           "url": "https://github.com/mparry96/PicPad-Avalonia.git",
-          "tag": "v1.0.2",
-          "commit": "3a20fd77cb963482a2e78e70cf12f6f1278cd6d3"
+          "tag": "v1.0.3",
+          "commit": "8feed05e8da8115ae82140aeca87a765d10087d5"
         },
         "picpad-nuget-x86_64.json",
         "picpad-nuget-aarch64.json"
