@@ -72,3 +72,21 @@ needed for the temporary image used while editing with Pinta.
 The image editor this program opens is Pinta, full credit to it's developers  
 https://github.com/PintaProject/Pinta
 
+## AI Disclosure
+
+AI assistance was used for small enhancements throughout the project, but the majority of the code was written by me.
+
+Significant AI generated code was used for these items.   
+-Implementing the Screenshot Portal (ScreenshotPortal.cs)  
+-Pagination and thumbnail cache (ThumbnailCache.cs)  
+
+
+AI was used to help understand and fix flatpak errors.
+The flathub submission has been created following the exact steps from here: https://docs.flathub.org/docs/for-app-authors/submission
+
+
+
+
+
+
+
