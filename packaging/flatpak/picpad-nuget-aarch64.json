@@ -121,6 +121,16 @@
     },
     {
         "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/avalonia.wayland/12.2.0/avalonia.wayland.12.2.0.nupkg",
+        "sha512": "d7e2e57ac28f77330b1f5a2a576378c79275e8a01cdbb1804921b6de250f62a1dc34911f969dd18ef9b280160716d8618f56bb12251656f1833be4dd8b9137b5",
+        "dest": "nuget-sources",
+        "dest-filename": "avalonia.wayland.12.2.0.nupkg",
+        "only-arches": [
+            "aarch64"
+        ]
+    },
+    {
+        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/avalonia.win32/12.2.0/avalonia.win32.12.2.0.nupkg",
         "sha512": "cb60375a6561e237cf2f04be1bf4860ec2d47d3d29152c57e5afe16b8c250e5de520c0f3a851459ed17d914c9d5c19c0da6b6562c5658ecf9ef3b0dd00f1a044",
         "dest": "nuget-sources",
@@ -305,6 +315,16 @@
         "sha512": "c22ee365f184553b9a8e20f9471fd12f9b064467079f977a514ea8fc7e8885ec431e556968f1ade51e8989c21c10489eb4a01811ab6e30ccec4a7148dba0c86e",
         "dest": "nuget-sources",
         "dest-filename": "microsoft.netcore.app.runtime.linux-arm64.10.0.12.nupkg",
+        "only-arches": [
+            "aarch64"
+        ]
+    },
+    {
+        "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/nwayland/0.11.0/nwayland.0.11.0.nupkg",
+        "sha512": "abd567b215c39cc1deb4cc3772a52d676e6968f203e77608dbd63030c1098bbcfcb5336e45ab6dd44bb8184e92622936f60ec53f5431c9dfc863a9531ee33a60",
+        "dest": "nuget-sources",
+        "dest-filename": "nwayland.0.11.0.nupkg",
         "only-arches": [
             "aarch64"
         ]
