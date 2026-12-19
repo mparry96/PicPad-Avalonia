@@ -9,21 +9,29 @@
     <name>mparry96</name>
   </developer>
   <description>
-    <p>PicPad is a picture notepad for capturing and organizing screenshots. Browse image workspaces, keep related edits together, and add annotations to images.</p>
+    <p>PicPad is a screenshot and image manager for Linux. Capture screenshots through your desktop environment, including delayed captures, and organize them into named workspaces backed by folders on your computer.</p>
+    <p>Browse and view images, copy or paste them through the clipboard, and open them in Pinta for editing and annotation. PicPad keeps edited versions alongside the originals.</p>
   </description>
   <launchable type="desktop-id">io.github.mparry96.PicPad-Avalonia.desktop</launchable>
   <icon type="stock">io.github.mparry96.PicPad-Avalonia</icon>
   <content_rating type="oars-1.1"/>
-  <url type="homepage">https://github.com/mparry96</url>
+  <url type="homepage">https://github.com/mparry96/PicPad-Avalonia</url>
+  <url type="bugtracker">https://github.com/mparry96/PicPad-Avalonia/issues</url>
   <screenshots>
     <screenshot type="default">
+      <caption>Organize screenshots and edited images in workspaces</caption>
       <image>https://raw.githubusercontent.com/mparry96/PicPad-Avalonia/main/packaging/flatpak/assets/Screenshot_4x4.png</image>
     </screenshot>
   </screenshots>
   <releases>
-    <release version="1.0.1" date="2026-12-17">
+    <release version="1.0.5" date="2026-12-19">
       <description>
-        <p>Corrected the app ID to correspond with the GitHub repository.</p>
+        <p>Fixed tooltip placement and image copying to the clipboard on Wayland.</p>
+      </description>
+    </release>
+    <release version="1.0.4" date="2026-12-19">
+      <description>
+        <p>Added native Wayland support.</p>
       </description>
     </release>
   </releases>
