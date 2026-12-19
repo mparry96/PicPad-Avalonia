@@ -56,6 +56,8 @@
                         <!--View Button-->
                         <Grid Grid.Row="0" Grid.Column="0"
                               ToolTip.Tip="View Image"
+                              ToolTip.Placement="Right"
+                              ToolTip.VerticalOffset="0"
                               PointerEntered="Edit_OnPointerEntered"
                               PointerExited="Edit_OnPointerExited"
                               Background="Transparent"
@@ -85,6 +87,8 @@
                         <!--Edit with Pinta Button-->
                         <Grid Grid.Row="1" Grid.Column="0"
                               ToolTip.Tip="Edit Image"
+                              ToolTip.Placement="Right"
+                              ToolTip.VerticalOffset="0"
                               PointerEntered="Save_OnPointerEntered"
                               PointerExited="Save_OnPointerExited"
                               Background="Transparent"
@@ -115,6 +119,8 @@
                         <!--Copy Clipboard Button-->
                         <Grid Grid.Row="0" Grid.Column="1"
                               ToolTip.Tip="Copy To Clipboard"
+                              ToolTip.Placement="Right"
+                              ToolTip.VerticalOffset="0"
                               PointerEntered="Copy_OnPointerEntered"
                               PointerExited="Copy_OnPointerExited"
                               Background="Transparent"
@@ -144,6 +150,8 @@
                         <!--Copy Clipboard Button-->
                         <Grid Grid.Row="1" Grid.Column="1"
                               ToolTip.Tip="Delete"
+                              ToolTip.Placement="Right"
+                              ToolTip.VerticalOffset="0"
                               PointerEntered="Delete_OnPointerEntered"
                               PointerExited="Delete_OnPointerExited"
                               Background="Transparent"

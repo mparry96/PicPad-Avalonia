@@ -66,6 +66,10 @@ The Flatpak does not get blanket access to the home directory. Workspace folders
 selected through the desktop file chooser portal, and the Pictures permission is only
 needed for the temporary image used while editing with Pinta.
 
+Image copying on Wayland uses `wl-copy` to work around an Avalonia clipboard issue.
+The Flatpak bundles `wl-clipboard`; running PicPad from source on Wayland requires
+`wl-copy` to be installed and available on `PATH`.
+
 
 ## Credits
 

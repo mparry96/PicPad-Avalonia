@@ -63,6 +63,8 @@
             
             <Button MinWidth="120" Background="Maroon"
                     ToolTip.Tip="Image Files will not be deleted from disk"
+                    ToolTip.Placement="Right"
+                    ToolTip.VerticalOffset="0"
                     FontWeight="Bold"
                     Command="{Binding DeleteConfig}"
                     HorizontalContentAlignment="Center">

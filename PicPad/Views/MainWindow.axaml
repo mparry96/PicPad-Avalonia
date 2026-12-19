@@ -48,6 +48,8 @@
                                 VerticalAlignment="Stretch"
                                 HorizontalAlignment="Stretch"
                                 ToolTip.Tip="Capture Screenshot"
+                                ToolTip.Placement="Right"
+                                ToolTip.VerticalOffset="0"
                                 Command="{Binding SnipCommand}"
                                 Background="Aqua">
                             
@@ -85,6 +87,8 @@
                         <Button Grid.Column="1" IsEnabled="{Binding LeftButtonsEnabled}"
                                 Classes="newButton"
                                 ToolTip.Tip="Paste From Clipboard"
+                                ToolTip.Placement="Right"
+                                ToolTip.VerticalOffset="0"
                                 Command="{Binding PasteCommand}"
                                 Background="Aqua">
                             <Image Source="/Views/Resources/MainWindowIcon/add.png"
@@ -98,6 +102,8 @@
                         <!--User Control Box Size Combobox-->
                         <ComboBox Grid.Column="2"
                                   ToolTip.Tip="Current Workspace"
+                                  ToolTip.Placement="Right"
+                                  ToolTip.VerticalOffset="0"
                                   Height="40"
                                   MinWidth="140"
                                   MaxWidth="700"
@@ -119,7 +125,9 @@
                                 Classes="newButton"
                                 Height="40"
                                 Background="Aqua"
-                                ToolTip.Tip="Add Workspace">
+                                ToolTip.Tip="Add Workspace"
+                                ToolTip.Placement="Right"
+                                ToolTip.VerticalOffset="0">
                             <Image Source="/Views/Resources/MainWindowIcon/plus-thick.png"
                                    Margin="6"
                                    RenderOptions.BitmapInterpolationMode="HighQuality">
@@ -132,7 +140,9 @@
                                 Margin="-5,0,0,0"
                                 Height="40"
                                 Background="Aqua"
-                                ToolTip.Tip="Open Workspace">
+                                ToolTip.Tip="Open Workspace"
+                                ToolTip.Placement="Right"
+                                ToolTip.VerticalOffset="0">
                             <Image Source="/Views/Resources/MainWindowIcon/open.png"
                                    Margin="6"
                                    RenderOptions.BitmapInterpolationMode="HighQuality">
@@ -146,7 +156,9 @@
                                 Margin="-5,0,0,0"
                                 Height="40"
                                 Background="Aqua"
-                                ToolTip.Tip="Configure Workspace">
+                                ToolTip.Tip="Configure Workspace"
+                                ToolTip.Placement="Right"
+                                ToolTip.VerticalOffset="0">
                             <Image Source="/Views/Resources/MainWindowIcon/WorkSpace.png"
                                    Margin="6"
                                    RenderOptions.BitmapInterpolationMode="HighQuality">

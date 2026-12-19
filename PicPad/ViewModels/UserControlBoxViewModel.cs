@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -551,13 +552,80 @@ public partial class UserControlBoxViewModel : ViewModelBase
         try
         {
             await Task.Delay(200);
-            var bitmap = new Bitmap(ImagePath);
-            await App.Clipboard!.SetBitmapAsync(bitmap);
+            if (OperatingSystem.IsLinux() &&
+                !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")))
+            {
+                await CopyImageWithWlCopyAsync(ImagePath);
+            }
+            else
+            {
+                var bitmap = new Bitmap(ImagePath);
+                await App.Clipboard!.SetBitmapAsync(bitmap);
+            }
+        }
+        catch (Exception ex) when (
+            ex is Win32Exception or IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            const string message = "Could not copy image to clipboard.";
+            LoggingWithSerilog.Logger(message, ex);
+
+            if (desktop.MainWindow is { } mainWindow)
+            {
+                await MessageBoxManager
+                    .GetMessageBoxStandard("PicPad", $"{message}\n\n{ex.Message}")
+                    .ShowWindowDialogAsync(mainWindow);
+            }
         }
         finally
         {
             desktop.MainWindow?.Cursor = new Cursor(StandardCursorType.Arrow);
         }
+    }
+
+    private static async Task CopyImageWithWlCopyAsync(string imagePath)
+    {
+        using var bitmap = new Bitmap(imagePath);
+        using var imageStream = new MemoryStream();
+        bitmap.Save(imageStream, PngBitmapEncoderOptions.Default);
+        imageStream.Position = 0;
+
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = "wl-copy",
+            UseShellExecute = false,
+            RedirectStandardInput = true,
+        };
+        startInfo.ArgumentList.Add("--type");
+        startInfo.ArgumentList.Add("image/png");
+
+        using var process = new Process { StartInfo = startInfo };
+        try
+        {
+            process.Start();
+        }
+        catch (Win32Exception ex)
+        {
+            throw new InvalidOperationException(
+                "wl-copy is required to copy images on Wayland. Install wl-clipboard and ensure wl-copy is on PATH.",
+                ex);
+        }
+
+        try
+        {
+            await imageStream.CopyToAsync(process.StandardInput.BaseStream);
+        }
+        catch (IOException ex)
+        {
+            process.StandardInput.Close();
+            await process.WaitForExitAsync();
+            throw new InvalidOperationException($"wl-copy could not copy the image: {ex.Message}", ex);
+        }
+
+        process.StandardInput.Close();
+        await process.WaitForExitAsync();
+
+        if (process.ExitCode != 0)
+            throw new InvalidOperationException($"wl-copy exited with code {process.ExitCode}.");
     }
 
     [RelayCommand]
